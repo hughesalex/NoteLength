@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note Length – Concept A: Flashcard</title>
+<script src="lib/vexflow-bravura.js"></script>
+<script src="lib/common.js"></script>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#2f6fed; --ok:#2b8a3e; --bad:#c92a2a; --dot:#d9480f; --stacc:#1c7ed6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  header { display:flex; justify-content:center; gap:6px; padding:10px; border-bottom:1px solid var(--line); background:#fafafa; }
+  header button { border:0; background:none; font-weight:700; font-size:17px; padding:6px 16px; border-radius:8px; cursor:pointer; color:var(--ink); }
+  header button.on { background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.12); color:var(--accent); }
+  main { max-width:760px; margin:0 auto; padding:18px 16px 120px; text-align:center; }
+  .concept { font-size:12px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; }
+  .prompt { font-size:18px; margin:6px 0 2px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:8px; }
+  .scorewrap { position:relative; display:inline-block; }
+  .strip { position:absolute; cursor:crosshair; border-radius:6px; background:repeating-linear-gradient(90deg, rgba(47,111,237,.06) 0 6px, transparent 6px 12px); outline:1px dashed rgba(47,111,237,.35); }
+  .strip:hover { background-color:rgba(47,111,237,.05); }
+  .mark { position:absolute; width:26px; height:26px; margin-left:-13px; border-radius:50%; background:var(--accent); color:#fff; font:700 13px/26px system-ui; text-align:center; pointer-events:none; }
+  .mark::after { content:''; position:absolute; left:12px; bottom:26px; width:2px; height:var(--h,120px); background:currentColor; opacity:.0; }
+  .mark.ok { background:var(--ok); } .mark.bad { background:var(--bad); }
+  .ghost { position:absolute; width:2px; margin-left:-1px; background:var(--ok); opacity:.55; pointer-events:none; }
+  .ghost span { position:absolute; top:-18px; left:-8px; font:700 12px system-ui; color:var(--ok); }
+  .label { position:absolute; transform:translateX(-50%); font-size:11px; line-height:1.15; color:var(--muted); white-space:nowrap; pointer-events:none; }
+  .label b { display:block; color:var(--ink); font-size:12px; }
+  .bar { display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:999px; padding:9px 18px; font-size:15px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.hint { color:var(--muted); font-size:13px; }
+  .feedback { min-height:24px; margin-top:12px; font-size:16px; }
+  .feedback.ok { color:var(--ok); } .feedback.bad { color:var(--bad); }
+  footer { position:fixed; bottom:0; left:0; right:0; background:#f5f5f7; border-top:1px solid var(--line); padding:8px; font-size:13px; color:var(--muted); display:flex; gap:18px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  footer label { cursor:pointer; }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin:0 3px 0 8px; }
+  /* Build mode */
+  .readout { font-size:40px; font-weight:800; margin:4px 0 0; font-variant-numeric:tabular-nums; }
+  .readout small { font-size:18px; color:var(--muted); font-weight:600; }
+  .meter { height:10px; border-radius:6px; background:var(--line); overflow:hidden; max-width:520px; margin:8px auto 4px; }
+  .meter > div { height:100%; background:var(--accent); transition:width .25s; }
+  .meter.full > div { background:var(--ok); }
+  .palette { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-top:16px; }
+  .tile { border:1px solid var(--line); border-radius:12px; padding:4px 2px 6px; background:#fff; cursor:grab; user-select:none; touch-action:none; }
+  .tile:hover { border-color:var(--accent); }
+  .tile .n { font-size:12px; font-weight:600; } .tile .v { font-size:11px; color:var(--muted); }
+  .drag-ghost { opacity:.85; box-shadow:0 8px 24px rgba(0,0,0,.2); background:#fff; border-radius:12px; }
+  [data-drop].drop-hover { outline:3px dashed var(--accent); outline-offset:4px; border-radius:8px; }
+  .shake { animation: shake .35s; } @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  main.wide { max-width:1120px; }
+  #build:not([hidden]) { display:grid; grid-template-columns: 1fr 318px; gap:18px; align-items:start; }
+  #build .left { min-width:0; }
+  #build .palette { grid-template-columns:repeat(3, 1fr); margin-top:0; position:sticky; top:10px; }
+  #build .palette .tile { padding:2px 2px 5px; }
+  #build .palette .tile svg { height:78px; width:auto; }
+  #build .palette .n { font-size:11px; line-height:1.2; }
+  .palette-h { grid-column:1 / -1; font-size:12px; color:var(--muted); text-align:left; }
+  @media (max-width: 1000px) { #build:not([hidden]) { display:block; } #build .palette { grid-template-columns:repeat(6, 1fr); margin-top:16px; position:static; } }
+  select { font-size:14px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <button id="tabRead" class="on">Read a bar</button>
+  <button id="tabBuild">Build a bar</button>
+</header>
+
+<main>
+  <div class="concept">Concept A · Flashcard (Anki-style, grand staff)</div>
+
+  <section id="read">
+    <div class="prompt">Click under the bar where each <b>beat</b> falls.</div>
+    <div class="sub" id="readSub"></div>
+    <div class="scorewrap" id="readWrap"><div id="readScore"></div></div>
+    <div class="feedback" id="readFb"></div>
+    <div class="bar">
+      <button class="btn" id="undoMark">Undo</button>
+      <button class="btn primary" id="check">Check</button>
+      <button class="btn" id="next">Next bar →</button>
+    </div>
+    <div class="bar"><button class="btn hint" id="play">🔈 Play it (last-resort hint)</button></div>
+  </section>
+
+  <section id="build" hidden>
+   <div class="left">
+    <div class="prompt">Drag notes onto the stave to fill a bar of
+      <select id="tsSel"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></div>
+    <div class="readout" id="readout"></div>
+    <div class="meter" id="meter"><div></div></div>
+    <div class="sub" id="buildMsg">Tip: tapping a note also adds it.</div>
+    <div class="scorewrap" data-drop id="buildWrap"><div id="buildScore"></div></div>
+    <div class="bar">
+      <button class="btn" id="bUndo">Undo</button>
+      <button class="btn" id="bClear">Clear</button>
+      <button class="btn hint" id="bPlay">🔈 Hear it</button>
+    </div>
+   </div>
+    <div class="palette" id="palette"></div>
+  </section>
+</main>
+
+<footer>
+  <label><input type="checkbox" id="aids" checked> Colour the dots</label>
+  <span class="legend"><i style="background:var(--dot)"></i>dotted note (beside head: +½) <i style="background:var(--stacc)"></i>staccato (above/below head: short)</span>
+  <span id="score">Score 0 / 0 · hints used 0</span>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { ex: 0, marks: [], checked: false, right: 0, done: 0, hints: 0, built: [], ts: { num: 4, den: 4 } };
+const aids = () => $('aids').checked;
+
+// ---------- READ MODE ----------
+let geo;
+function drawRead() {
+  const ex = NL.EXERCISES[S.ex];
+  geo = NL.render($('readScore'), ex.notes, ex.ts, { grand: true, gap: 150, aids: aids(), width: 560 });
+  $('readSub').textContent = `${NL.tsLabel(ex.ts)} · ${ex.ts.num} beats, each beat = one ${NL.unitName(ex.ts, false)}`;
+  const wrap = $('readWrap');
+  wrap.querySelectorAll('.strip,.mark,.ghost,.label').forEach((e) => e.remove());
+  const k = geo.scale;
+  const strip = document.createElement('div');
+  strip.className = 'strip';
+  const top = (geo.stave.getYForLine(4) + 22) * k;
+  Object.assign(strip.style, { left: (geo.startX - 6) * k + 'px', width: (geo.endX - geo.startX + 6) * k + 'px', top: top + 'px', height: '34px' });
+  strip.title = 'Click where each beat falls';
+  strip.onclick = (e) => {
+    if (S.checked) return;
+    const ex = NL.EXERCISES[S.ex];
+    if (S.marks.length >= ex.ts.num) S.marks.shift();
+    const r = wrap.getBoundingClientRect();
+    S.marks.push((e.clientX - r.left) / k);
+    S.marks.sort((a, b) => a - b);
+    drawMarks();
+  };
+  wrap.appendChild(strip);
+  drawMarks();
+}
+function drawMarks(results) {
+  const wrap = $('readWrap'), k = geo.scale;
+  wrap.querySelectorAll('.mark').forEach((e) => e.remove());
+  const top = (geo.stave.getYForLine(4) + 22) * k + 4;
+  S.marks.forEach((x, i) => {
+    const m = document.createElement('div');
+    m.className = 'mark' + (results ? (results[i] ? ' ok' : ' bad') : '');
+    m.textContent = i + 1;
+    Object.assign(m.style, { left: x * k + 'px', top: top + 'px' });
+    wrap.appendChild(m);
+  });
+}
+function check() {
+  const ex = NL.EXERCISES[S.ex];
+  if (S.marks.length < ex.ts.num) { fb(`Place all ${ex.ts.num} beats first (you have ${S.marks.length}).`, ''); return; }
+  const beatQ = 4 / ex.ts.den;
+  const expected = [...Array(ex.ts.num)].map((_, i) => geo.xAtQ(i * beatQ));
+  const spacing = (geo.endX - geo.startX) / ex.ts.num;
+  const results = expected.map((x, i) => Math.abs(S.marks[i] - x) < Math.max(10, spacing * 0.3));
+  S.checked = true; S.done++;
+  const allOk = results.every(Boolean);
+  if (allOk) S.right++;
+  drawMarks(results);
+  // Show where beats really are, plus note names and values underneath.
+  const wrap = $('readWrap'), k = geo.scale;
+  expected.forEach((x, i) => {
+    const g = document.createElement('div');
+    g.className = 'ghost';
+    Object.assign(g.style, { left: x * k + 'px', top: (geo.stave.getYForLine(0) - 6) * k + 'px', height: (geo.stave.getYForLine(4) - geo.stave.getYForLine(0) + 36) * k + 'px' });
+    g.innerHTML = `<span>${i + 1}</span>`;
+    wrap.appendChild(g);
+  });
+  ex.notes.forEach((n, i) => {
+    const l = document.createElement('div');
+    l.className = 'label';
+    Object.assign(l.style, { left: geo.xs[i].head * k + 'px', top: (geo.stave.getYForLine(4) + 58) * k + 'px' });
+    l.innerHTML = `<b>${NL.frac(NL.beats(n, ex.ts))}</b>${NL.name(n).replace(' ', '<br>')}`;
+    wrap.appendChild(l);
+  });
+  fb(allOk ? 'Spot on – every beat in the right place.' : 'Not quite – the green lines show where each beat starts.', allOk ? 'ok' : 'bad');
+  updateScore();
+}
+function fb(t, c) { const f = $('readFb'); f.textContent = t; f.className = 'feedback ' + c; }
+function updateScore() { $('score').textContent = `Score ${S.right} / ${S.done} · hints used ${S.hints}`; }
+function next() { S.ex = (S.ex + 1) % NL.EXERCISES.length; S.marks = []; S.checked = false; fb('', ''); drawRead(); }
+
+$('check').onclick = check;
+$('next').onclick = next;
+$('undoMark').onclick = () => { if (!S.checked) { S.marks.pop(); drawMarks(); } };
+$('play').onclick = () => { const ex = NL.EXERCISES[S.ex]; S.hints++; updateScore(); NL.play(ex.notes, ex.ts, 72, { countIn: ex.ts.num, metronome: true }); };
+
+// ---------- BUILD MODE ----------
+function drawBuild() {
+  const ts = S.ts;
+  const total = S.built.reduce((a, n) => a + NL.beats(n, ts), 0);
+  NL.render($('buildScore'), S.built, ts, { grand: true, gap: 150, aids: aids(), width: 560, fill: total / ts.num });
+  $('readout').innerHTML = `${NL.frac(total)} <small>of ${ts.num} ${NL.unitName(ts)}</small>`;
+  $('meter').firstElementChild.style.width = (100 * total / ts.num) + '%';
+  $('meter').classList.toggle('full', Math.abs(total - ts.num) < 1e-9);
+  if (Math.abs(total - ts.num) < 1e-9) msg('Bar complete ✓  ' + S.built.map((n) => NL.frac(NL.beats(n, ts))).join(' + ') + ' = ' + ts.num);
+}
+function msg(t) { $('buildMsg').textContent = t; }
+function addNote(n) {
+  const ts = S.ts;
+  const used = S.built.reduce((a, x) => a + NL.beats(x, ts), 0);
+  const need = NL.beats(n, ts);
+  if (used + need > ts.num + 1e-9) {
+    msg(`A ${NL.name(n)} lasts ${NL.frac(need)} – only ${NL.frac(ts.num - used)} left in this bar.`);
+    $('buildWrap').classList.remove('shake'); void $('buildWrap').offsetWidth; $('buildWrap').classList.add('shake');
+    return;
+  }
+  const keys = ['c/5', 'e/5', 'g/4', 'd/5', 'b/4', 'a/4', 'f/5'];
+  S.built.push({ ...n, key: n.rest ? 'b/4' : keys[S.built.length % keys.length] });
+  msg(`Added ${NL.name(n)} (${NL.frac(need)} ${NL.unitName(ts, need !== 1)}).`);
+  drawBuild();
+}
+function buildPalette() {
+  const p = $('palette'); p.innerHTML = '<div class="palette-h">Drag a note onto the stave, or tap it</div>';
+  NL.PALETTE.forEach((n) => {
+    const t = document.createElement('div');
+    t.className = 'tile';
+    const g = document.createElement('div');
+    NL.glyph(g, n, { aids: aids() });
+    t.appendChild(g);
+    t.insertAdjacentHTML('beforeend', `${NL.lengthBar(n)}<div class="n">${NL.cap(NL.name(n))}</div><div class="v">${NL.frac(NL.beats(n, S.ts))} ${NL.unitName(S.ts, NL.beats(n, S.ts) !== 1)}</div>`);
+    NL.draggable(t, () => n, (note) => addNote(note));
+    p.appendChild(t);
+  });
+}
+$('tsSel').onchange = (e) => { const [a, b] = e.target.value.split('/'); S.ts = { num: +a, den: +b }; S.built = []; msg('New bar.'); buildPalette(); drawBuild(); };
+$('bUndo').onclick = () => { S.built.pop(); msg(''); drawBuild(); };
+$('bClear').onclick = () => { S.built = []; msg(''); drawBuild(); };
+$('bPlay').onclick = () => NL.play(S.built, S.ts, 80, { countIn: S.ts.num });
+
+// ---------- tabs & toggles ----------
+$('tabRead').onclick = () => { document.querySelector('main').classList.remove('wide'); $('read').hidden = false; $('build').hidden = true; $('tabRead').classList.add('on'); $('tabBuild').classList.remove('on'); };
+$('tabBuild').onclick = () => { document.querySelector('main').classList.add('wide'); $('read').hidden = true; $('build').hidden = false; $('tabBuild').classList.add('on'); $('tabRead').classList.remove('on'); drawBuild(); };
+$('aids').onchange = () => { drawRead(); if (S.checked) { S.checked = false; } buildPalette(); drawBuild(); };
+
+drawRead(); buildPalette(); drawBuild(); updateScore();
+</script>
+</body>
+</html>
