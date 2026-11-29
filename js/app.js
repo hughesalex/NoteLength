@@ -7,8 +7,10 @@
   const App = (window.App = { $, modes: {}, current: 'name' });
 
   // ---- Settings & progress (kept in this browser's localStorage) ----
-  const fresh = () => ({ level: 1, streak: 0, bars: 0, perfect: 0, names: {}, settings: { aids: true, byNumber: false, mode: 'name' } });
+  const fresh = () => ({ level: 1, streak: 0, bars: 0, perfect: 0, names: {}, history: [], levels: [], settings: { aids: true, byNumber: false, mode: 'name' } });
   try { App.progress = { ...fresh(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { App.progress = fresh(); }
+  App.fresh = fresh;
+  App.fillLevels = () => fillLevels();
   App.save = () => { try { localStorage.setItem(STORE, JSON.stringify(App.progress)); } catch {} };
 
   App.aids = () => $('aids').checked;
@@ -21,9 +23,12 @@
   };
 
   /** Record the result of one checked bar: [{ name, nameOk, lenOk }]. */
-  App.record = (results) => {
+  App.record = (results, meta = {}) => {
     const P = App.progress;
     P.bars++;
+    // Full per-bar history for the Progress page: time, level, time signature, and per-note results.
+    (P.history ||= []).push({ t: Date.now(), lvl: meta.level ?? P.level, ts: meta.ts || '', n: results.map((r) => [r.name, r.nameOk ? 1 : 0, r.lenOk ? 1 : 0]) });
+    if (P.history.length > 20000) P.history.splice(0, P.history.length - 20000);
     results.forEach((r) => {
       const s = (P.names[r.name] ||= { r: 0, w: 0 });
       if (r.nameOk && r.lenOk) s.r++; else s.w++;
@@ -32,6 +37,7 @@
     if (perfect) { P.perfect++; P.streak++; } else P.streak = 0;
     if (perfect && P.streak >= LEVEL_UP_AFTER && P.level < NL.LEVELS.length) {
       P.level++; P.streak = 0;
+      (P.levels ||= []).push({ t: Date.now(), level: P.level, how: 'up' });
       App.toast(`🎉 Level up! Now on level ${P.level}: <b>${NL.LEVELS[P.level - 1].title}</b>`, 5000);
       fillLevels();
     }
@@ -95,7 +101,7 @@
     $('aids').checked = S.aids !== false;
     $('byNumber').checked = !!S.byNumber;
     fillLevels(); App.renderStats();
-    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; App.save(); App.renderStats(); App.modes.name.newBar(); };
+    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; (App.progress.levels ||= []).push({ t: Date.now(), level: App.progress.level, how: 'chosen' }); App.save(); App.renderStats(); App.modes.name.newBar(); };
     $('aids').onchange = () => { S.aids = App.aids(); App.save(); Object.values(App.modes).forEach((m) => m.refresh && m.refresh()); };
     $('byNumber').onchange = () => { S.byNumber = App.byNumber(); App.save(); App.modes.name.redraw(); };
     document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => App.show(b.dataset.mode)));

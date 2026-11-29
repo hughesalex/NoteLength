@@ -184,7 +184,7 @@
     if (!App.byNumber()) drawCells();
     $('tl').hidden = false;
     drawAnswer();
-    App.record(results);
+    App.record(results, { level: S.bar.level, ts: NL.tsLabel(ts) });
   }
 
   App.modes.name = {

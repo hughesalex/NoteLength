@@ -18,6 +18,7 @@
       <button data-mode="blocks">Rhythm blocks<small>Build a bar from length-sized blocks</small></button>
       <button data-mode="fill">Fill a bar<small>Drag notes onto the grand staff</small></button>
       <button data-mode="calc">Note calculator<small>Add up notes across several bars</small></button>
+      <button data-mode="progress">My progress<small>Charts of how you're doing</small></button>
     </div>
 
     <div class="group">Level
@@ -120,6 +121,23 @@
         <div class="palette tiles" id="cPalette"></div>
       </div>
     </section>
+    <!-- Progress -->
+    <section id="m-progress" hidden>
+      <h2>My progress</h2>
+      <div class="sub">Built from every bar you've checked in <i>Name &amp; count</i>. It's stored in this browser only, so use Export to keep a copy or move it to another computer.</div>
+      <div class="tiles4" id="pTiles"></div>
+      <div class="pcard"><h3>Accuracy by day</h3><div class="psub">Share of notes you named right, and share you gave the right length</div><div class="chart" id="pAcc"></div></div>
+      <div class="pgrid">
+        <div class="pcard"><h3>Accuracy by note type</h3><div class="psub">All time, weakest first</div><div class="chart" id="pTypes"></div></div>
+        <div class="pcard"><h3>Bars practised per day</h3><div class="psub">Last 30 days</div><div class="chart" id="pDays"></div>
+          <h3 style="margin-top:18px">Level history</h3><div id="pLevels"></div></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="pExport">⬇ Export progress</button>
+        <label class="btn" style="cursor:pointer">⬆ Import progress<input type="file" id="pImport" accept=".json,application/json" hidden></label>
+        <span id="pMsg" class="ui" style="color:var(--muted);font-size:13px"></span>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -128,6 +146,7 @@
 <script src="js/mode-blocks.js"></script>
 <script src="js/mode-fill.js"></script>
 <script src="js/mode-calc.js"></script>
+<script src="js/mode-progress.js"></script>
 <script>App.start();</script>
 </body>
 </html>
