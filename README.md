@@ -1,13 +1,24 @@
 # Note Length
 
-A browser-based trainer for reading note durations (semibreve, minim, crotchet, quaver, dotted and beamed notes, time signatures, swing).
+A browser-based trainer for reading note durations: semibreve, minim, crotchet, quaver, semiquaver, dotted and beamed notes, rests, staccato, simple and compound time signatures, and swing. UK note names throughout.
 
-## Status: interface concepts
+Open `index.html` in a browser (double-clicking it works). No server or internet connection is needed.
 
-Open `index.html` in a browser (double-click is fine, no server needed). It links to three prototype directions:
+## Modes
 
-- `concept-a-flashcard.html`: Anki-style grand staff; click where the beats fall; drag notes to fill a bar.
-- `concept-b-workbook.html`: name and count each note; proportional "rhythm blocks" builder.
-- `concept-c-playalong.html`: tap the rhythm against a count-in and get scored; free-running "note calculator".
+- **Name & count**: a random bar at your level. Name each note, then mark how long it lasts on a 16-section (semiquaver) grid. Check scores names and lengths separately and shows how the bar divides up.
+- **Rhythm blocks**: build a bar from blocks whose width is the note's length.
+- **Fill a bar**: drag notes onto a grand staff until the bar is exactly full.
+- **Note calculator**: add up any notes across several bars, with dashed bar lines for the chosen time signature.
 
-Shared code lives in `lib/common.js`. Notation is rendered with [VexFlow](https://www.vexflow.com) 4.2.5 (MIT licence, bundled in `lib/`).
+## Levels
+
+Ten levels, from semibreves/minims/crotchets up to semiquavers, 6/8, swing and everything mixed. Five perfect bars in a row moves you up a level. Progress is saved in your browser (localStorage); there's a reset link in the sidebar.
+
+## Files
+
+- `index.html`, `css/app.css`, `js/*.js`: the app
+- `lib/common.js`: rhythm model, notation rendering, audio
+- `lib/generator.js`: random bar generator and levels
+- `lib/vexflow-bravura.js`: [VexFlow](https://www.vexflow.com) 4.2.5 (MIT licence, see `lib/VEXFLOW-LICENSE.txt`)
+- `concepts/`: the original three interface concepts, kept for reference

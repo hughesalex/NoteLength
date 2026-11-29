@@ -1,0 +1,105 @@
+/* Note Length – app shell: mode switching, settings, saved progress, shared UI bits. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STORE = 'notelength.progress.v1';
+  const LEVEL_UP_AFTER = 5; // perfect bars in a row
+
+  const App = (window.App = { $, modes: {}, current: 'name' });
+
+  // ---- Settings & progress (kept in this browser's localStorage) ----
+  const fresh = () => ({ level: 1, streak: 0, bars: 0, perfect: 0, names: {}, settings: { aids: true, byNumber: false, mode: 'name' } });
+  try { App.progress = { ...fresh(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { App.progress = fresh(); }
+  App.save = () => { try { localStorage.setItem(STORE, JSON.stringify(App.progress)); } catch {} };
+
+  App.aids = () => $('aids').checked;
+  App.byNumber = () => $('byNumber').checked;
+  App.level = () => App.progress.level;
+
+  App.toast = (html, ms = 3500) => {
+    const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+
+  /** Record the result of one checked bar: [{ name, nameOk, lenOk }]. */
+  App.record = (results) => {
+    const P = App.progress;
+    P.bars++;
+    results.forEach((r) => {
+      const s = (P.names[r.name] ||= { r: 0, w: 0 });
+      if (r.nameOk && r.lenOk) s.r++; else s.w++;
+    });
+    const perfect = results.every((r) => r.nameOk && r.lenOk);
+    if (perfect) { P.perfect++; P.streak++; } else P.streak = 0;
+    if (perfect && P.streak >= LEVEL_UP_AFTER && P.level < NL.LEVELS.length) {
+      P.level++; P.streak = 0;
+      App.toast(`🎉 Level up! Now on level ${P.level}: <b>${NL.LEVELS[P.level - 1].title}</b>`, 5000);
+      fillLevels();
+    }
+    App.save(); App.renderStats();
+  };
+
+  App.renderStats = () => {
+    const P = App.progress;
+    const weak = Object.entries(P.names)
+      .filter(([, s]) => s.r + s.w >= 3 && s.r / (s.r + s.w) < 0.8)
+      .sort((a, b) => a[1].r / (a[1].r + a[1].w) - b[1].r / (b[1].r + b[1].w))
+      .slice(0, 3)
+      .map(([n, s]) => `${n} (${s.r}/${s.r + s.w})`);
+    const toGo = P.level < NL.LEVELS.length ? `<div class="streak">Perfect bars in a row: ${P.streak} of ${LEVEL_UP_AFTER}</div>` : '<div class="streak">Top level reached 🎉</div>';
+    $('stats').innerHTML = `${toGo}<div>${P.bars} bars checked, ${P.perfect} perfect</div>`
+      + (weak.length ? `<div class="weak">Needs work: ${weak.join(', ')}</div>` : '')
+      + `<div style="margin-top:4px"><a href="#" id="resetProg">Reset progress</a></div>`;
+    $('resetProg').onclick = (e) => {
+      e.preventDefault();
+      if (!$('resetProg').dataset.sure) { $('resetProg').dataset.sure = 1; $('resetProg').textContent = 'Click again to reset everything'; return; }
+      App.progress = fresh(); App.save(); fillLevels(); App.renderStats(); App.modes.name.newBar();
+    };
+  };
+
+  function fillLevels() {
+    $('level').innerHTML = NL.LEVELS.map((l) => `<option value="${l.n}"${l.n === App.progress.level ? ' selected' : ''}>${l.n}. ${l.title}</option>`).join('');
+  }
+
+  // ---- Shared palette of note tiles (used by Fill a bar and Note calculator) ----
+  App.KEYS = NL.parse('w h. h q. q 8. 8 16');
+  App.tilePalette = (el, ts, onAdd, { rests = true, keys = false, hint = 'Drag a note onto the stave, or tap it' } = {}) => {
+    el.innerHTML = `<div class="palette-h">${hint}</div>`;
+    const list = rests ? NL.PALETTE : App.KEYS;
+    list.forEach((n, i) => {
+      const t = document.createElement('div');
+      t.className = 'tile';
+      const g = document.createElement('div');
+      NL.glyph(g, n, { aids: App.aids() });
+      t.appendChild(g);
+      const b = NL.beats(n, ts);
+      t.insertAdjacentHTML('beforeend', `${NL.lengthBar(n)}<div class="n">${keys && i < 8 ? `<span style="color:var(--muted);font-weight:400">${i + 1} · </span>` : ''}${NL.cap(NL.name(n))}</div><div class="v">${NL.frac(b)} ${NL.unitName(ts, b !== 1)}</div>`);
+      NL.draggable(t, () => n, (note) => onAdd(note));
+      el.appendChild(t);
+    });
+  };
+  App.parseTs = (v) => { const [a, b] = v.split('/'); return { num: +a, den: +b }; };
+  const PITCH_CYCLE = ['c/5', 'e/5', 'g/4', 'd/5', 'b/4', 'a/4', 'f/5'];
+  App.pitchFor = (n, i) => (n.rest ? 'b/4' : PITCH_CYCLE[i % PITCH_CYCLE.length]);
+
+  // ---- Mode switching ----
+  App.show = (mode) => {
+    App.current = mode;
+    App.progress.settings.mode = mode; App.save();
+    document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== 'm-' + mode));
+    App.modes[mode].show();
+  };
+
+  App.start = () => {
+    const S = App.progress.settings;
+    $('aids').checked = S.aids !== false;
+    $('byNumber').checked = !!S.byNumber;
+    fillLevels(); App.renderStats();
+    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; App.save(); App.renderStats(); App.modes.name.newBar(); };
+    $('aids').onchange = () => { S.aids = App.aids(); App.save(); Object.values(App.modes).forEach((m) => m.refresh && m.refresh()); };
+    $('byNumber').onchange = () => { S.byNumber = App.byNumber(); App.save(); App.modes.name.redraw(); };
+    document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => App.show(b.dataset.mode)));
+    Object.values(App.modes).forEach((m) => m.init && m.init());
+    App.show(App.modes[S.mode] ? S.mode : 'name');
+  };
+})();

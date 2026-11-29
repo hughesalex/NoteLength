@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note Length – interface concepts</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; color:#1d1d1f; line-height:1.5; }
+  h1 { margin: 0 0 4px; } .sub { color:#6e6e73; margin-bottom: 24px; }
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .c { border:1px solid #e5e5ea; border-radius: 14px; padding: 16px; display:flex; flex-direction:column; }
+  .c h2 { margin: 0 0 2px; font-size: 19px; } .c .tag { color:#6e6e73; font-size: 13px; margin-bottom: 10px; }
+  .c h3 { font-size: 13px; text-transform: uppercase; letter-spacing:.05em; color:#6e6e73; margin: 12px 0 4px; }
+  .c ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .c a.open { margin-top: auto; padding-top: 14px; font-weight: 700; color:#2f6fed; text-decoration:none; }
+  .notes { margin-top: 28px; font-size: 14px; color:#3a3a3c; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Note Length – interface concepts</h1>
+<div class="sub">Three rough directions for a note-duration trainer. Each has both modes: <b>read a bar</b> and <b>build a bar</b>. Open each, click around, then tell me which bits you like.</div>
+
+<div class="grid">
+  <div class="c">
+    <h2>A · Flashcard</h2>
+    <div class="tag">Calm, Anki-like, grand staff. One bar at a time.</div>
+    <h3>Read a bar</h3>
+    <ul><li>Click under the stave where each <b>beat</b> falls. Green lines then show the real beats, with each note's name and value underneath.</li></ul>
+    <h3>Build a bar</h3>
+    <ul><li>Drag note tiles onto the grand staff. A big "2¾ of 4 crotchets" readout and fill meter. Notes that won't fit are refused, with a reason.</li></ul>
+    <h3>Good for</h3>
+    <ul><li>Feels like your existing Anki habit; very little on screen.</li><li>Trains "where are the beats?", which is the core sight-reading skill.</li></ul>
+    <h3>Weaker at</h3>
+    <ul><li>Doesn't make you <i>name</i> the notes.</li><li>Clicking positions is a bit abstract with notation spacing that isn't strictly proportional.</li></ul>
+    <a class="open" href="concept-a-flashcard.html">Open concept A →</a>
+  </div>
+  <div class="c">
+    <h2>B · Workbook</h2>
+    <div class="tag">Analytical, colour-coded, explains itself.</div>
+    <h3>Read a bar</h3>
+    <ul><li>Each note is numbered and colour-matched to a card: pick its name from a list. Then mark its length on a 16-section grid (one section = a semiquaver): click the section where each note ends. Check shows how the bar really divides up. <b>(Updated: grid added. You can switch back to answering with numbers.)</b></li></ul>
+    <h3>Build a bar</h3>
+    <ul><li>"Rhythm blocks": each note is a block as wide as it is long. Drop them into a lane over the count grid; notation updates above, with the sum "3 + 4 = 7 crotchets – 3 too many!". Overspill is shown, not refused.</li></ul>
+    <h3>Good for</h3>
+    <ul><li>Fixes the naming problem directly, and tells you when you've read a staccato dot as a dotted note.</li><li>Makes length visible as width, which helps beamed groups click.</li></ul>
+    <h3>Weaker at</h3>
+    <ul><li>Slow and deliberate: great for learning, not for sight-reading speed.</li></ul>
+    <a class="open" href="concept-b-workbook.html">Open concept B →</a>
+  </div>
+  <div class="c">
+    <h2>C · Play-along</h2>
+    <div class="tag">Performance feel, dark "stage" UI, tempo slider.</div>
+    <h3>Read a bar</h3>
+    <ul><li>One bar of count-in clicks, then tap once (pad, mouse or Space) at the start of every note while a playhead sweeps the bar. You get a % score and a timeline of each tap, in ms early or late. <b>(Updated: slower default, how-to panel, "watch a demo", ▲ tap guides.)</b></li></ul>
+    <h3>Build a bar</h3>
+    <ul><li>A "note calculator": keypad of notes (keys 1–8). Free-running sum with no bar limit, e.g. dotted minim + semibreve = <b>7 crotchets = 1 bar of 4/4 + 3 over</b>, with a ruler marking where bar lines would fall.</li></ul>
+    <h3>Good for</h3>
+    <ul><li>Closest to real playing; builds speed, and swing makes most sense here.</li><li>Answers your "what's the total?" question directly.</li></ul>
+    <h3>Weaker at</h3>
+    <ul><li>Tapping can be passed by ear, without really reading.</li><li>Least helpful when you don't yet know why a note is that long.</li></ul>
+    <a class="open" href="concept-c-playalong.html">Open concept C →</a>
+  </div>
+</div>
+
+<div class="notes">
+  <p><b>Same in all three:</b> treble/C major only; time signatures 4/4, 3/4, 2/4, 6/8 and swing; audio is always behind a "hint" button (C docks a star for it); an optional "colour the dots" aid shows <span style="color:#d9480f">dotted-note dots in orange</span> (beside the head) and <span style="color:#1c7ed6">staccato dots in blue</span> (above or below the head), and some exercises put the two side by side on purpose.</p>
+  <p><b>Prototype limits:</b> a fixed set of 14 example bars (no random generator yet), no saved progress, no ties across bar lines, and swing is shown as a text marking only. Notation is drawn by VexFlow (in <code>lib/</code>), so everything works offline from the folder.</p>
+</div>
+</body>
+</html>
