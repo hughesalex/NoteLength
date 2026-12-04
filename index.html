@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css">
-<script src="lib/vexflow-bravura.js"></script>
-<script src="lib/piano-samples.js"></script>
-<script src="lib/common.js"></script>
-<script src="lib/generator.js"></script>
+<link rel="stylesheet" href="css/app.css?v=4">
+<script src="lib/vexflow-bravura.js?v=4"></script>
+<script src="lib/piano-samples.js?v=4"></script>
+<script src="lib/common.js?v=4"></script>
+<script src="lib/generator.js?v=4"></script>
 </head>
 <body>
 <div class="app">
@@ -30,6 +30,7 @@
     <div class="group">Learning aids
       <label><input type="checkbox" id="aids" checked> Colour the dots</label>
       <label><input type="checkbox" id="byNumber"> Answer lengths with numbers instead of the grid</label>
+      <label>Sound <select id="sound" style="width:auto;margin:0 4px"><option value="piano">Piano</option><option value="tones">Simple tones</option></select><span id="soundStatus" style="font-size:12px;color:var(--muted)"></span></label>
     </div>
 
     <div class="key">
@@ -143,12 +144,12 @@
   </main>
 </div>
 
-<script src="js/app.js"></script>
-<script src="js/mode-name.js"></script>
-<script src="js/mode-blocks.js"></script>
-<script src="js/mode-fill.js"></script>
-<script src="js/mode-calc.js"></script>
-<script src="js/mode-progress.js"></script>
+<script src="js/app.js?v=4"></script>
+<script src="js/mode-name.js?v=4"></script>
+<script src="js/mode-blocks.js?v=4"></script>
+<script src="js/mode-fill.js?v=4"></script>
+<script src="js/mode-calc.js?v=4"></script>
+<script src="js/mode-progress.js?v=4"></script>
 <script>App.start();</script>
 </body>
 </html>

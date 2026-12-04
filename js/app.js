@@ -102,6 +102,12 @@
     const S = App.progress.settings;
     $('aids').checked = S.aids !== false;
     $('byNumber').checked = !!S.byNumber;
+    // Sound: piano samples (default) or the simple tones; shows whether the piano loaded.
+    $('sound').value = S.sound === 'tones' ? 'tones' : 'piano';
+    NL.useTones = $('sound').value === 'tones';
+    $('soundStatus').textContent = ' loading…';
+    NL.pianoLoading.then((ok) => { $('soundStatus').textContent = ok ? '' : ` (piano unavailable: ${NL.pianoError}; using tones)`; });
+    $('sound').onchange = () => { S.sound = $('sound').value; NL.useTones = S.sound === 'tones'; App.save(); };
     fillLevels(); App.renderStats();
     $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; (App.progress.levels ||= []).push({ t: Date.now(), level: App.progress.level, how: 'chosen' }); App.save(); App.renderStats(); App.modes.name.newBar(); };
     $('aids').onchange = () => { S.aids = App.aids(); App.save(); Object.values(App.modes).forEach((m) => m.refresh && m.refresh()); };
