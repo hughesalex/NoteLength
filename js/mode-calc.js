@@ -14,7 +14,7 @@
     const ts = S.ts, barQ = NL.barQuarters(ts);
     const totalQ = S.built.reduce((a, n) => a + NL.quarters(n), 0);
     const span = Math.max(barQ, Math.ceil((totalQ - 1e-9) / barQ) * barQ);
-    const g = NL.render($('cScore'), S.built, { num: span * ts.den / 4, den: ts.den }, { aids: App.aids(), width: Math.max(420, Math.min(640, ($('cPaper').clientWidth - 30) / 1.25)), tsLabel: `${ts.num}/${ts.den}`, fill: totalQ / span });
+    const g = NL.render($('cScore'), S.built, { num: span * ts.den / 4, den: ts.den }, { aids: App.aids(), width: App.fitWidth($('cPaper'), 640), tsLabel: `${ts.num}/${ts.den}`, fill: totalQ / span });
     // Dashed bar lines where each bar ends (a note crossing one would be split and tied in real music).
     $('cPaper').querySelectorAll('.bline').forEach((e) => e.remove());
     const r = $('cRuler'); r.innerHTML = '';
@@ -65,6 +65,7 @@
     },
     show() { palette(); draw(); },
     refresh() { if (App.current === 'calc') { palette(); draw(); } },
+    resize: draw,
     state: S,
   };
 })();

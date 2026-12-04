@@ -6,7 +6,7 @@
   function draw() {
     const ts = S.ts;
     const total = S.built.reduce((a, n) => a + NL.beats(n, ts), 0);
-    NL.render($('fScore'), S.built, ts, { grand: true, gap: 150, aids: App.aids(), width: 560, fill: total / ts.num });
+    NL.render($('fScore'), S.built, ts, { grand: true, gap: 150, aids: App.aids(), width: App.fitWidth($('fWrap').parentElement, 560, 0), fill: total / ts.num });
     $('fReadout').innerHTML = `${NL.frac(total)} <small>of ${ts.num} ${NL.unitName(ts)}</small>`;
     $('fMeter').firstElementChild.style.width = (100 * total / ts.num) + '%';
     const full = Math.abs(total - ts.num) < 1e-9;
@@ -40,6 +40,7 @@
     },
     show() { palette(); draw(); },
     refresh() { if (App.current === 'fill') { palette(); draw(); } },
+    resize: draw,
     state: S,
   };
 })();

@@ -12,13 +12,10 @@
     draw();
   }
 
-  function draw() {
+  // Draw the notation and the numbered markers. Safe to call again (e.g. on resize) without losing answers.
+  function renderScore() {
     const { notes, ts } = S.bar;
-    S.ends = []; S.active = 0; S.checked = false; S.warned = false; S.hover = -1;
-    const geo = NL.render($('score'), notes, ts, { aids: App.aids(), width: 680, noteColours: notes.map((_, i) => col(i)) });
-    $('readSub').textContent = `Level ${S.bar.level}. Time signature ${NL.tsLabel(ts)}: count in ${NL.unitName(ts)}.`
-      + (ts.swing ? ' Swing: pairs of quavers are played long-short, but still written and counted as halves.' : '')
-      + (ts.den === 8 ? ' In 6/8 the quavers are grouped in threes: two big beats of three quavers each.' : '');
+    const geo = NL.render($('score'), notes, ts, { aids: App.aids(), width: App.fitWidth($('sheet'), 680), noteColours: notes.map((_, i) => col(i)) });
     $('sheet').querySelectorAll('.num').forEach((e) => e.remove());
     notes.forEach((n, i) => {
       const d = document.createElement('div');
@@ -27,6 +24,15 @@
       d.style.top = 10 + (geo.stave.getYForLine(4) + 34) * geo.scale + 'px';
       $('sheet').appendChild(d);
     });
+  }
+
+  function draw() {
+    const { notes, ts } = S.bar;
+    S.ends = []; S.active = 0; S.checked = false; S.warned = false; S.hover = -1;
+    $('readSub').textContent = `Level ${S.bar.level}. Time signature ${NL.tsLabel(ts)}: count in ${NL.unitName(ts)}.`
+      + (ts.swing ? ' Swing: pairs of quavers are played long-short, but still written and counted as halves.' : '')
+      + (ts.den === 8 ? ' In 6/8 the quavers are grouped in threes: two big beats of three quavers each.' : '');
+    renderScore();
     const cards = $('cards'); cards.innerHTML = '';
     notes.forEach((n, i) => {
       const c = document.createElement('div');
@@ -198,6 +204,7 @@
     newBar,
     redraw: draw,
     refresh: draw,
+    resize: renderScore,
     state: S,
   };
 })();

@@ -9,7 +9,7 @@
     const usedQ = S.built.reduce((a, n) => a + NL.quarters(n), 0);
     let acc = 0;
     const cols = S.built.map((n) => { acc += NL.quarters(n); return acc > barQ + 1e-9 ? '#c92a2a' : null; });
-    NL.render($('bScore'), S.built, ts, { aids: App.aids(), width: 680, noteColours: cols, fill: usedQ / barQ });
+    NL.render($('bScore'), S.built, ts, { aids: App.aids(), width: App.fitWidth($('bScore').parentElement, 680), noteColours: cols, fill: usedQ / barQ });
     const lane = $('lane'); lane.innerHTML = '';
     const step = ts.den === 8 ? 0.5 : 0.25;
     for (let q = 0; q < barQ - 1e-9; q += step) {
@@ -73,6 +73,7 @@
     },
     show() { palette(); draw(); },
     refresh() { if (App.current === 'blocks') { palette(); draw(); } },
+    resize: draw,
     state: S,
   };
 })();
