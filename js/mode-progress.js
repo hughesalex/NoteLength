@@ -294,8 +294,9 @@
     init() {
       $('pExport').onclick = exportData;
       $('pImport').onchange = (e) => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; };
-      window.addEventListener('resize', () => { if (App.current === 'progress') draw(); });
+      
     },
     show() { draw(); },
+    resize: draw,
   };
 })();

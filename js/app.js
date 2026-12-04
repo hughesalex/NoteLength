@@ -52,7 +52,7 @@
       .slice(0, 3)
       .map(([n, s]) => `${n} (${s.r}/${s.r + s.w})`);
     const toGo = P.level < NL.LEVELS.length ? `<div class="streak">Perfect bars in a row: ${P.streak} of ${LEVEL_UP_AFTER}</div>` : '<div class="streak">Top level reached 🎉</div>';
-    $('stats').innerHTML = `${toGo}<div>${P.bars} bars checked, ${P.perfect} perfect</div>`
+    $('stats').innerHTML = `<div class="lvltitle">${NL.LEVELS[P.level - 1].title}</div>${toGo}<div>${P.bars} bars checked, ${P.perfect} perfect</div>`
       + (weak.length ? `<div class="weak">Needs work: ${weak.join(', ')}</div>` : '')
       + `<div style="margin-top:4px"><a href="#" id="resetProg">Reset progress</a></div>`;
     $('resetProg').onclick = (e) => {
@@ -63,7 +63,7 @@
   };
 
   function fillLevels() {
-    $('level').innerHTML = NL.LEVELS.map((l) => `<option value="${l.n}"${l.n === App.progress.level ? ' selected' : ''}>${l.n}. ${l.title}</option>`).join('');
+    $('level').innerHTML = NL.LEVELS.map((l) => `<option value="${l.n}"${l.n === App.progress.level ? ' selected' : ''}>Level ${l.n}: ${l.short}</option>`).join('');
   }
 
   // ---- Shared palette of note tiles (used by Fill a bar and Note calculator) ----
@@ -83,6 +83,8 @@
       el.appendChild(t);
     });
   };
+  /** Width (in notation units, before the 1.25 scale) that fits inside a container, capped at `max`. */
+  App.fitWidth = (container, max, pad = 30) => Math.max(260, Math.min(max, ((container?.clientWidth || max * 1.25) - pad) / 1.25));
   App.parseTs = (v) => { const [a, b] = v.split('/'); return { num: +a, den: +b }; };
   const PITCH_CYCLE = ['c/5', 'e/5', 'g/4', 'd/5', 'b/4', 'a/4', 'f/5'];
   App.pitchFor = (n, i) => (n.rest ? 'b/4' : PITCH_CYCLE[i % PITCH_CYCLE.length]);
@@ -107,5 +109,13 @@
     document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => App.show(b.dataset.mode)));
     Object.values(App.modes).forEach((m) => m.init && m.init());
     App.show(App.modes[S.mode] ? S.mode : 'name');
+    // Re-fit the notation when the window or tablet orientation changes.
+    let rt = null, lastW = innerWidth;
+    window.addEventListener('resize', () => {
+      if (innerWidth === lastW) return; // ignore height-only changes (e.g. on-screen keyboard)
+      lastW = innerWidth;
+      clearTimeout(rt);
+      rt = setTimeout(() => { const m = App.modes[App.current]; if (m && m.resize) m.resize(); }, 150);
+    });
   };
 })();
