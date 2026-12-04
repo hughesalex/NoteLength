@@ -20,5 +20,6 @@ Ten levels, from semibreves/minims/crotchets up to semiquavers, 6/8, swing and e
 - `index.html`, `css/app.css`, `js/*.js`: the app
 - `lib/common.js`: rhythm model, notation rendering, audio
 - `lib/generator.js`: random bar generator and levels
+- `lib/piano-samples.js`: piano sounds from the Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0, see `lib/PIANO-SAMPLES-CREDITS.txt`)
 - `lib/vexflow-bravura.js`: [VexFlow](https://www.vexflow.com) 4.2.5 (MIT licence, see `lib/VEXFLOW-LICENSE.txt`)
 - `concepts/`: the original three interface concepts, kept for reference

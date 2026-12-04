@@ -1,0 +1,8 @@
+Piano sounds: Salamander Grand Piano V3 by Alexander Holm
+Licence: Creative Commons Attribution 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+Source: https://archive.org/details/SalamanderGrandPianoV3
+Taken from the @audio-samples/piano-mp3-velocity8 npm package by Jan Forst (MIT, see PIANO-SAMPLES-PACKAGE-LICENSE.txt).
+
+Changes made for Note Length: ten notes (A3 to C6) trimmed to 6 seconds with a fade-out,
+mixed to mono, lightly compressed so long notes stay audible, peak-normalised, re-encoded
+as 80 kbps MP3 and embedded as base64 in piano-samples.js.
