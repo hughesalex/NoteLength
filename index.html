@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css?v=4">
-<script src="lib/vexflow-bravura.js?v=4"></script>
-<script src="lib/piano-samples.js?v=4"></script>
-<script src="lib/common.js?v=4"></script>
-<script src="lib/generator.js?v=4"></script>
+<link rel="stylesheet" href="css/app.css?v=5">
+<script src="lib/vexflow-bravura.js?v=5"></script>
+<script src="lib/piano-samples.js?v=5"></script>
+<script src="lib/common.js?v=5"></script>
+<script src="lib/generator.js?v=5"></script>
 </head>
 <body>
 <div class="app">
@@ -16,6 +16,7 @@
     <h1>Note Length</h1>
     <div class="modes" id="modes">
       <button data-mode="name" class="on">Name &amp; count<small>Read a bar: name each note, mark its length</small></button>
+      <button data-mode="tap">Tap the rhythm<small>Tap in time as each note starts</small></button>
       <button data-mode="blocks">Rhythm blocks<small>Build a bar from length-sized blocks</small></button>
       <button data-mode="fill">Fill a bar<small>Drag notes onto the grand staff</small></button>
       <button data-mode="calc">Note calculator<small>Add up notes across several bars</small></button>
@@ -62,6 +63,40 @@
         <div class="t">The answer: how the bar really divides up (count along)</div>
         <div class="grid" id="grid"></div>
         <div class="running" id="running"></div>
+      </div>
+    </section>
+
+    <!-- Tap the rhythm -->
+    <section id="m-tap" hidden>
+      <h2>Tap the rhythm</h2>
+      <div class="sub" id="tSub"></div>
+      <div class="howto" id="tHow">
+        <b>How it works.</b> Press <b>Start</b>. First you'll hear a count-in: one bar of clicks (1, 2, 3, 4), so you feel the speed. Don't tap yet.
+        Then a line moves across the bar. <b>Tap once at the moment each note starts</b>: click or touch the big box, or press Space.
+        <b>Don't hold the tap down.</b> For a long note you tap once and then wait while it lasts; for a rest you don't tap at all.
+        The ▲ marks under the music show where each tap goes.
+        <div class="ex"><b>Example:</b> crotchet, crotchet, minim in 4/4. Tap on 1, tap on 2, tap on 3, then wait through 4 (the minim lasts for beats 3 and 4). That's 3 taps.</div>
+        <div>Not sure? Press <b>👀 Demo</b> to watch and hear this bar tapped for you first. <a href="#" id="tHideHow" class="howlink">Hide these instructions</a></div>
+      </div>
+      <a href="#" id="tShowHow" class="howlink" hidden>Show how it works</a>
+      <div class="sheet" id="tSheet"><div id="tScore"></div><div class="playhead" id="tPh" hidden></div></div>
+      <div class="row ui tctl">
+        <label>Speed <input type="range" id="tBpm" min="30" max="100" value="40"> <b id="tBpmV">40</b> <span id="tBpmUnit">crotchets per minute</span></label>
+        <label><input type="checkbox" id="tGuides" checked> Tap guides ▲</label>
+        <label><input type="checkbox" id="tClick" checked> Click on every beat</label>
+        <div class="beats" id="tBeats"></div>
+      </div>
+      <div class="pad ui" id="tPad"><span id="tPadBig">Press Start</span><small id="tPadSmall"></small></div>
+      <div class="row">
+        <button class="btn primary" id="tStart">▶ Start (one bar count-in)</button>
+        <button class="btn" id="tDemo">👀 Demo</button>
+        <button class="btn" id="tNext">Next bar →</button>
+        <button class="btn quiet" id="tListen">🔈 Listen (hint)</button>
+      </div>
+      <div class="tresult ui" id="tResult" hidden>
+        <div><span class="big" id="tPct"></span> <span id="tVerdict"></span></div>
+        <div class="ttrack" id="tTrack"></div>
+        <div class="tlegend">Numbered lines are where each note starts; numbers under the bar are beats. Dots are your taps: <b style="color:var(--ok)">green</b> on time, <b style="color:var(--warn)">amber</b> a little off, <b style="color:var(--bad)">red</b> well off, grey extra. The figures are milliseconds early (−) or late (+).</div>
       </div>
     </section>
 
@@ -127,9 +162,10 @@
     <!-- Progress -->
     <section id="m-progress" hidden>
       <h2>My progress</h2>
-      <div class="sub">Built from every bar you've checked in <i>Name &amp; count</i>. It's stored in this browser only, so use Export to keep a copy or move it to another computer.</div>
+      <div class="sub">Built from every bar you've checked in <i>Name &amp; count</i> and tapped in <i>Tap the rhythm</i>. It's stored in this browser only, so use Export to keep a copy or move it to another computer.</div>
       <div class="tiles4" id="pTiles"></div>
       <div class="pcard"><h3>Accuracy by day</h3><div class="psub">Share of notes you named right, and share you gave the right length</div><div class="chart" id="pAcc"></div></div>
+      <div class="pcard"><h3>Tap the rhythm: timing by day</h3><div class="psub">Average timing score of the bars you tapped each day</div><div class="chart" id="pTap"></div></div>
       <div class="pgrid">
         <div class="pcard"><h3>Accuracy by note type</h3><div class="psub">All time, weakest first</div><div class="chart" id="pTypes"></div></div>
         <div class="pcard"><h3>Bars practised per day</h3><div class="psub">Last 30 days</div><div class="chart" id="pDays"></div>
@@ -144,12 +180,13 @@
   </main>
 </div>
 
-<script src="js/app.js?v=4"></script>
-<script src="js/mode-name.js?v=4"></script>
-<script src="js/mode-blocks.js?v=4"></script>
-<script src="js/mode-fill.js?v=4"></script>
-<script src="js/mode-calc.js?v=4"></script>
-<script src="js/mode-progress.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/mode-name.js?v=5"></script>
+<script src="js/mode-blocks.js?v=5"></script>
+<script src="js/mode-fill.js?v=5"></script>
+<script src="js/mode-calc.js?v=5"></script>
+<script src="js/mode-tap.js?v=5"></script>
+<script src="js/mode-progress.js?v=5"></script>
 <script>App.start();</script>
 </body>
 </html>
