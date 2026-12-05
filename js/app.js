@@ -125,7 +125,7 @@
     NL.pianoLoading.then((ok) => { $('soundStatus').textContent = ok ? '' : ` (piano unavailable: ${NL.pianoError}; using tones)`; });
     $('sound').onchange = () => { S.sound = $('sound').value; NL.useTones = S.sound === 'tones'; App.save(); };
     fillLevels(); App.renderStats();
-    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; (App.progress.levels ||= []).push({ t: Date.now(), level: App.progress.level, how: 'chosen' }); App.save(); App.renderStats(); App.modes.name.newBar(); App.modes.tap && App.modes.tap.newBar(); };
+    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; (App.progress.levels ||= []).push({ t: Date.now(), level: App.progress.level, how: 'chosen' }); App.save(); App.renderStats(); App.modes.name.newBar(); App.modes.tap && App.modes.tap.newBar(); App.modes.match && App.modes.match.newQ(); };
     $('aids').onchange = () => { S.aids = App.aids(); App.save(); Object.values(App.modes).forEach((m) => m.refresh && m.refresh()); };
     $('byNumber').onchange = () => { S.byNumber = App.byNumber(); App.save(); App.modes.name.redraw(); };
     document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => App.show(b.dataset.mode)));

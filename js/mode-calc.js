@@ -1,7 +1,7 @@
 /* Note calculator: add up any notes, across as many bars as needed. */
 (function () {
   const { $ } = App;
-  const S = { ts: { num: 4, den: 4 }, built: [], hist: [], chal: 0, done: '' };
+  const S = { ts: { num: 4, den: 4 }, built: [], hist: [], chal: 0, done: '', sel: null };
   const EPS = 1e-9;
   const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
   const nth = (i) => ORD[i] || `${i + 1}th`;
@@ -51,6 +51,7 @@
   const remember = () => { S.hist.push(S.built.map((n) => ({ ...n }))); S.done = ''; };
   function undo() {
     if (S.hist.length) S.built = S.hist.pop(); else S.built.pop();
+    S.sel = null;
     S.done = ''; draw();
   }
   const CHALLENGES = [
@@ -66,7 +67,10 @@
     const totalQ = S.built.reduce((a, n) => a + NL.quarters(n), 0);
     const span = Math.max(barQ, Math.ceil((totalQ - 1e-9) / barQ) * barQ);
     const bad = crossings(S.built, barQ);
-    const cols = S.built.map((n, i) => (bad.some((c) => c.i === i) ? '#c92a2a' : null));
+    const sounds = NL.sounds(S.built);
+    if (S.sel != null && S.sel >= sounds.length) S.sel = null;
+    const selIdx = sounds.length ? sounds[S.sel ?? sounds.length - 1].idx : [];
+    const cols = S.built.map((n, i) => (bad.some((c) => c.i === i) ? '#c92a2a' : selIdx.includes(i) && sounds.length > 1 ? '#7048e8' : null));
     const barsAt = []; for (let b = 1; b * barQ < span - EPS; b++) barsAt.push(b * barQ);
     const g = NL.render($('cScore'), S.built, { num: span * ts.den / 4, den: ts.den }, { aids: App.aids(), width: App.fitWidth($('cPaper'), 640), tsLabel: `${ts.num}/${ts.den}`, fill: totalQ / span, noteColours: cols, barsAt });
     // Dashed bar lines where each bar ends (a note crossing one would be split and tied in real music).
@@ -92,6 +96,8 @@
     const beats = totalQ * ts.den / 4;
     $('cEq').textContent = S.built.length ? S.built.map((n, i) => (i ? (S.built[i - 1].tie ? ' ⁀ ' : ' + ') : '') + `${NL.frac(NL.beats(n, ts))} (${NL.name(n)})`).join('') : 'Tap or drag notes in from the right.';
     warn(bad);
+    hits(g, sounds);
+    alternatives(sounds);
     $('cTot').textContent = `${NL.frac(beats)} ${NL.unitName(ts, beats !== 1)}`;
     const bars = Math.floor(beats / ts.num + 1e-9), rem = beats - bars * ts.num;
     $('cConv').textContent = S.built.length ? `= ${bars} full bar${bars === 1 ? '' : 's'} of ${ts.num}/${ts.den}${rem > 1e-9 ? ` + ${NL.frac(rem)} ${NL.unitName(ts, rem !== 1)} over` : ' exactly ✓'}` : '';
@@ -120,7 +126,52 @@
     };
   }
 
-  function add(n) { remember(); S.built.push({ ...n, key: App.pitchFor(n, S.built.length) }); draw(); }
+  // Click a note on the stave to choose it for "other ways to write it".
+  function hits(g, sounds) {
+    $('cPaper').querySelectorAll('.nhit').forEach((e) => e.remove());
+    sounds.forEach((snd, k) => snd.idx.forEach((i) => {
+      const h = document.createElement('div'); h.className = 'nhit';
+      h.title = 'Show other ways to write this';
+      h.style.left = 14 + (g.xs[i].x - 6) * g.scale + 'px';
+      h.style.top = 10 + (g.stave.getYForLine(0) - 30) * g.scale + 'px';
+      h.style.height = (g.stave.getYForLine(4) - g.stave.getYForLine(0) + 60) * g.scale + 'px';
+      h.style.width = 26 * g.scale + 'px';
+      h.onclick = () => { S.sel = k; draw(); };
+      $('cPaper').appendChild(h);
+    }));
+  }
+  const POOL = NL.VALUES.filter((v) => !(v.d === '16' && v.dots));
+  function alternatives(sounds) {
+    const box = $('cAlt');
+    if (!sounds.length) { box.hidden = true; return; }
+    const k = S.sel ?? sounds.length - 1, snd = sounds[k];
+    const cur = snd.idx.map((i) => S.built[i]);
+    const name = cur.map((n) => NL.name(n)).join(' ⁀ ');
+    box.hidden = false;
+    const which = sounds.length > 1 ? `${S.sel == null ? 'The last' : `The ${nth(k)}`} ${snd.rest ? 'rest' : 'sound'}` : `The ${snd.rest ? 'rest' : 'note'}`;
+    if (snd.rest) { box.innerHTML = `${which}, ${name}, lasts ${NL.frac(snd.len * S.ts.den / 4)}. Rests are never tied: a longer silence is just written as rests one after another.`; return; }
+    const key = (sp) => sp.map((v) => v.d + (v.dots ? '.' : '')).join('~');
+    const curKey = key(cur.map((n) => ({ d: n.d, dots: n.dots })));
+    const alts = App.modes.match.spellings(snd.len, POOL).filter((sp) => key(sp) !== curKey).sort((a, b) => a.length - b.length).slice(0, 5);
+    box.innerHTML = `${which}, <b>${name}</b>, lasts ${NL.frac(snd.len * S.ts.den / 4)} ${NL.unitName(S.ts, snd.len * S.ts.den / 4 !== 1)}. `
+      + (alts.length ? 'Other ways to write the same length (tap one to swap it in):' : 'There\'s no other simple way to write that length.')
+      + `<div class="altrow"></div><div class="althint">Tap any note on the stave to choose it.</div>`;
+    alts.forEach((sp) => {
+      const b = document.createElement('button'); b.className = 'btn';
+      b.textContent = sp.map((v) => NL.name(v)).join(' ⁀ ');
+      b.onclick = () => {
+        remember();
+        const keyP = cur[0].key;
+        const repl = sp.map((v, j) => ({ d: v.d, dots: v.dots, key: keyP, rest: false, tie: j < sp.length - 1 ? true : !!cur[cur.length - 1].tie }));
+        S.built.splice(snd.idx[0], snd.idx.length, ...repl);
+        S.sel = k;
+        draw();
+      };
+      box.querySelector('.altrow').appendChild(b);
+    });
+  }
+
+  function add(n) { remember(); S.sel = null; S.built.push({ ...n, key: App.pitchFor(n, S.built.length) }); draw(); }
   function palette() {
     App.tilePalette($('cPalette'), S.ts, add, { hint: 'Tap a note, drag it, or press its number key', keys: true });
     $('cChal').innerHTML = '💡 ' + CHALLENGES[S.chal % CHALLENGES.length] + ' <a href="#" id="nextChal" style="color:var(--accent)">another</a>';

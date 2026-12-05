@@ -17,6 +17,7 @@
     <div class="modes" id="modes">
       <button data-mode="name" class="on">Name &amp; count<small>Read a bar: name each note, mark its length</small></button>
       <button data-mode="tap">Tap the rhythm<small>Tap in time as each note starts</small></button>
+      <button data-mode="match">Same length?<small>Spot different ways to write one length</small></button>
       <button data-mode="blocks">Build a bar<small>Add notes as blocks as wide as they are long</small></button>
       <button data-mode="calc">Note calculator<small>Add up notes across several bars</small></button>
       <button data-mode="progress">My progress<small>Charts of how you're doing</small></button>
@@ -104,19 +105,31 @@
     <!-- Build a bar -->
     <section id="m-blocks" hidden>
       <h2>Build a bar</h2>
-      <div class="sub">Each block is as wide as the note is long. Drag blocks into the lane, or tap them. Time signature
+      <div class="sub">Each block is as wide as the note is long. Drag blocks into the lane, or tap them. <b>⁀ Tie last two</b> joins the last two notes into one sound. Time signature
         <select class="ts" id="bTs"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></div>
       <div class="sheet"><div id="bScore"></div></div>
       <div class="lanewrap"><div class="lane" id="lane" data-drop></div></div>
       <div class="eq" id="bEq"></div>
       <div class="row">
         <button class="btn" id="bUndo">Undo</button>
+        <button class="btn" id="bTie" title="Join the last two notes with a tie">⁀ Tie last two</button>
         <button class="btn" id="bClear">Clear</button>
         <button class="btn quiet" id="bPlay">🔈 Hear it</button>
       </div>
+      <div class="challenge" id="bChal"></div>
       <div class="palette rows" id="bPalette"></div>
     </section>
 
+    <!-- Same length? -->
+    <section id="m-match" hidden>
+      <h2>Same length?</h2>
+      <div class="sub">The same length can often be written more than one way. A <b>dot</b> adds half again, and a <b>tie</b> (the curve) joins notes into one sound that lasts as long as both together. So a dotted crotchet lasts exactly as long as a crotchet tied to a quaver: 1 + ½ = 1½ crotchets. The notes used follow your level.</div>
+      <div class="mprompt" id="mPrompt"></div>
+      <div id="mQ"></div>
+      <div class="row" id="mAns"></div>
+      <div class="mfb" id="mFb"></div>
+      <div class="row"><button class="btn" id="mNext">Next →</button><span id="mScore" class="ui" style="color:var(--muted);font-size:14px"></span></div>
+    </section>
     <!-- Note calculator -->
     <section id="m-calc" hidden>
       <div class="withside">
@@ -132,6 +145,7 @@
             <div class="conv" id="cConv"></div>
           </div>
           <div class="calcwarn" id="cWarn" hidden></div>
+          <div class="calcalt" id="cAlt" hidden></div>
           <div class="row">
             <button class="btn" id="cUndo">⌫ Undo</button>
             <button class="btn" id="cClear">Clear</button>
@@ -167,6 +181,7 @@
 <script src="js/mode-name.js?v=18"></script>
 <script src="js/mode-blocks.js?v=18"></script>
 <script src="js/mode-calc.js?v=18"></script>
+<script src="js/mode-match.js?v=18"></script>
 <script src="js/mode-tap.js?v=18"></script>
 <script src="js/mode-progress.js?v=18"></script>
 <script>App.start();</script>
