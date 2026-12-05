@@ -61,6 +61,7 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 .cells.allok { border:2px solid var(--ok); box-shadow:0 0 0 3px rgba(43,138,62,.15); }
 .divide .okmsg { color:var(--ok); font-weight:700; }
 .cells:has(+ #ansT:not([hidden])) { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.cells[hidden] { display:none; }
 .cells.answer { pointer-events:none; border-top:0; border-top-left-radius:0; border-top-right-radius:0; }
 .cells.answer .cell2 { height:30px; padding:0; cursor:default; border-top:2px solid #fff; }
 .cells.answer .fill { top:0; bottom:0; height:auto; line-height:28px; }
