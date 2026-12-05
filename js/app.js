@@ -66,7 +66,7 @@
     $('level').innerHTML = NL.LEVELS.map((l) => `<option value="${l.n}"${l.n === App.progress.level ? ' selected' : ''}>Level ${l.n}: ${l.short}</option>`).join('');
   }
 
-  // ---- Shared palette of note tiles (used by Fill a bar and Note calculator) ----
+  // ---- Shared palette of note tiles (used by Note calculator) ----
   App.KEYS = NL.parse('w h. h q. q 8. 8 16');
   App.tilePalette = (el, ts, onAdd, { rests = true, keys = false, hint = 'Drag a note onto the stave, or tap it' } = {}) => {
     el.innerHTML = `<div class="palette-h">${hint}</div>`;
