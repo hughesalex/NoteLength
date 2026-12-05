@@ -50,19 +50,19 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 .divide { margin-top:16px; }
 .divide .t { font-size:14px; margin-bottom:6px; } .divide .t b { color:var(--c, var(--accent)); }
 .cells { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; user-select:none; }
-.cell2 { flex:1; height:58px; position:relative; border-left:1px solid #efe9df; cursor:pointer; display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px; font-size:11px; color:var(--muted); }
+.cell2 { flex:1; height:58px; position:relative; border-left:1px solid #efe9df; cursor:pointer; display:flex; align-items:flex-start; justify-content:center; padding-top:4px; font-size:11px; color:var(--muted); }
 .cell2.beat { border-left:2px solid #cfc5b3; } .cell2:first-child { border-left:0; }
 .cell2.beat span { font-weight:700; color:var(--ink); font-size:13px; }
-.cell2 .fill { position:absolute; left:0; right:0; top:0; height:30px; color:#fff; font-size:12px; line-height:30px; text-align:left; padding-left:4px; overflow:hidden; white-space:nowrap; }
+.cell2 .fill { position:absolute; left:0; right:0; bottom:0; height:32px; color:#fff; font-size:12px; line-height:32px; text-align:left; padding-left:4px; overflow:hidden; white-space:nowrap; }
 .cell2 .fill.rest { background:repeating-linear-gradient(45deg, #adb5bd 0 6px, #ced4da 6px 12px) !important; color:#212529; }
 .cell2.preview .fill { opacity:.35; }
 .cell2.wrong .fill { box-shadow:inset 0 -4px 0 var(--bad); }
 .cells.allok { border:2px solid var(--ok); box-shadow:0 0 0 3px rgba(43,138,62,.15); }
 .divide .okmsg { color:var(--ok); font-weight:700; }
-.anst { font-size:13px; color:var(--muted); margin:6px 0 4px; }
-.cells.answer { pointer-events:none; }
-.cells.answer .cell2 { height:48px; cursor:default; }
-.cells.answer .fill { height:24px; line-height:24px; }
+.cells:has(+ #ansT:not([hidden])) { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.cells.answer { pointer-events:none; border-top:0; border-top-left-radius:0; border-top-right-radius:0; }
+.cells.answer .cell2 { height:30px; padding:0; cursor:default; border-top:2px solid #fff; }
+.cells.answer .fill { top:0; bottom:0; height:auto; line-height:28px; }
 .cells.answer .cell2.fixed .fill { box-shadow:inset 0 -4px 0 var(--ok); }
 .scale { font-size:12px; color:var(--muted); margin-top:6px; }
 .timeline { margin-top:18px; } .timeline .t { font-size:13px; color:var(--muted); margin-bottom:6px; }

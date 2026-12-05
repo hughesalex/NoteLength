@@ -5,6 +5,8 @@
   const NAMES = ['semibreve', 'dotted minim', 'minim', 'dotted crotchet', 'crotchet', 'dotted quaver', 'quaver', 'semiquaver'];
   const S = { bar: null, ends: [], active: 0, checked: false, warned: false, hover: -1 };
   const col = (i) => COLOURS[i % COLOURS.length];
+  // Length (in sections) of note i, given the list of note end positions.
+  const lenOf = (ends, i) => (ends[i] == null ? null : ends[i] - (i ? ends[i - 1] ?? 0 : 0));
   const cellsInBar = (ts) => Math.round(NL.barQuarters(ts) * 4);
 
   function newBar() {
@@ -79,7 +81,7 @@
         if (c === st) f.textContent = o + 1;
         d.appendChild(f);
         if (preview) d.classList.add('preview');
-        if (correct && S.ends[o] !== correct[o]) d.classList.add('wrong');
+        if (correct && lenOf(S.ends, o) !== lenOf(correct, o)) d.classList.add('wrong');
       }
       // Only redraw when the hovered section changes (redrawing under the pointer swallows clicks).
       d.onmouseenter = () => { if (!S.checked && S.hover !== c) drawCells(c); };
@@ -89,13 +91,13 @@
     S.hover = hover;
     wrap.onmouseleave = () => { if (!S.checked) drawCells(); };
     // After checking: all lengths right → the bar turns green; otherwise the correct lengths appear right underneath.
-    const lensOk = !!correct && correct.every((e, i) => S.ends[i] === e);
+    const lensOk = !!correct && correct.every((_, i) => lenOf(S.ends, i) === lenOf(correct, i));
     wrap.classList.toggle('allok', lensOk);
     $('ansT').hidden = $('cellsAns').hidden = !correct || lensOk;
     if (correct && !lensOk) drawAnswerRow(correct);
     const n = notes[S.active];
     $('divide').style.setProperty('--c', col(S.active));
-    $('divT').innerHTML = S.checked ? (lensOk ? '<span class="okmsg">✓ All lengths right</span>' : 'Your answer (red underline = wrong length):')
+    $('divT').innerHTML = S.checked ? (lensOk ? '<span class="okmsg">✓ All lengths right</span>' : 'Your answer (red underline = wrong length), with the correct lengths underneath:')
       : S.active < notes.length ? `Click the section where <b>${n.rest ? 'rest' : 'note'} ${S.active + 1}</b> ends.` : 'All marked. Now press Check, or click a section to change it.';
     const left = N - (S.ends.at(-1) || 0);
     $('scale').textContent = `1 section = a semiquaver (¼ of a crotchet). ${S.ends.length ? `${left} section${left === 1 ? '' : 's'} left.` : `${N} sections in this bar.`}`;
@@ -121,7 +123,6 @@
       const isBeat = Math.abs((q / (ts.den === 8 ? 1.5 : 4 / ts.den)) % 1) < 1e-6;
       const d = document.createElement('div');
       d.className = 'cell2' + (isBeat ? ' beat' : '');
-      d.innerHTML = `<span>${NL.countLabel(q, ts)}</span>`;
       const o = owner[c];
       if (o >= 0) {
         const f = document.createElement('div');
@@ -129,7 +130,7 @@
         f.style.background = col(o);
         if (c === (o ? correct[o - 1] : 0)) f.textContent = `${o + 1} · ${NL.name(notes[o])}`;
         d.appendChild(f);
-        if (S.ends[o] !== correct[o]) d.classList.add('fixed');
+        if (lenOf(S.ends, o) !== lenOf(correct, o)) d.classList.add('fixed');
       }
       row.appendChild(d);
     }
