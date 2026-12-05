@@ -6,7 +6,7 @@ A browser-based trainer for reading note durations: semibreve, minim, crotchet, 
 
 ![Name & count mode: a bar of notes to name, with a 16-section grid for marking each note's length](docs/screenshot.png)
 
-Or open `index.html` in a browser (double-clicking it works). No server or internet connection is needed.
+To use it offline, open `index.html` in a browser (double-clicking it works). No server or internet connection is needed.
 
 ## Modes
 
