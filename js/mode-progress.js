@@ -150,6 +150,46 @@
     tableView(box, ['Day', 'Bars', 'Notes', 'Names right', 'Lengths right'], A.days.map(([k, d]) => [dayLabel(k), d.bars, d.notes, pct(d.nameR, d.notes) + '%', pct(d.lenR, d.notes) + '%']));
   }
 
+  // ---- Tap the rhythm: one line, average timing score per day ----
+  function tapChart() {
+    const box = $('pTap'); box.replaceChildren();
+    const T = App.progress.taps || [];
+    if (!T.length) { box.innerHTML = '<div class="empty">No bars tapped yet. Try <i>Tap the rhythm</i> and your timing will show up here.</div>'; return; }
+    const m0 = new Map();
+    T.forEach((b) => { const k = dayKey(b.t); const d = m0.get(k) || { bars: 0, sum: 0, bpm: 0 }; d.bars++; d.sum += b.pct; d.bpm += b.bpm; m0.set(k, d); });
+    const days = [...m0.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const vals = days.map(([, d]) => Math.round(d.sum / d.bars));
+    const W = Math.max(320, box.clientWidth), H = 180, m = { l: 40, r: 120, t: 10, b: 26 };
+    const svg = el('svg', { width: W, height: H, role: 'img', 'aria-label': 'Tap the rhythm timing score by day' }, box);
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, n = days.length;
+    const X = (i) => m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
+    const Y = (v) => m.t + ih - (v / 100) * ih;
+    [0, 50, 100].forEach((v) => {
+      el('line', { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+      text(svg, m.l - 6, Y(v) + 4, v + '%', { 'text-anchor': 'end' });
+    });
+    const every = Math.ceil(n / Math.max(1, Math.floor(iw / 70)));
+    days.forEach(([k], i) => { if (i % every === 0 || i === n - 1) text(svg, X(i), H - 6, dayLabel(k), { 'text-anchor': 'middle' }); });
+    if (n > 1) el('path', { d: vals.map((v, i) => `${i ? 'L' : 'M'}${X(i)},${Y(v)}`).join(''), fill: 'none', stroke: C1, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    if (n <= 20) vals.forEach((v, i) => el('circle', { cx: X(i), cy: Y(v), r: 4, fill: C1, stroke: '#fff', 'stroke-width': 2 }, svg));
+    text(svg, X(n - 1) + 10, Y(vals[n - 1]) + 4, `Timing ${vals[n - 1]}%`, { class: 'lab' });
+    const tip = tipFor(box);
+    const cross = el('line', { y1: m.t, y2: m.t + ih, stroke: 'var(--text-secondary)', 'stroke-width': 1, visibility: 'hidden' }, svg);
+    const hit = el('rect', { x: m.l - 10, y: 0, width: iw + 20, height: H, fill: 'transparent' }, svg);
+    hit.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect(), br = box.getBoundingClientRect();
+      const i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left - m.l) / iw) * (n - 1))));
+      cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+      const [k, d] = days[i];
+      tip.show(X(i) + r.left - br.left, Y(vals[i]) + r.top - br.top, [
+        { label: `${dayLabel(k)} · ${d.bars} bar${d.bars === 1 ? '' : 's'} · about ${Math.round(d.bpm / d.bars)} per minute` },
+        { key: C1, value: vals[i] + '%', label: 'average timing' },
+      ]);
+    });
+    hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); tip.hide(); });
+    tableView(box, ['Day', 'Bars tapped', 'Average timing', 'Average speed'], days.map(([k, d], i) => [dayLabel(k), d.bars, vals[i] + '%', Math.round(d.bpm / d.bars) + ' per min']));
+  }
+
   // ---- Accuracy by note type: horizontal paired bars ----
   function typesChart(A) {
     const box = $('pTypes'); box.replaceChildren();
@@ -246,7 +286,7 @@
     }));
   }
 
-  function draw() { const A = aggregate(); tiles(A); accuracyChart(A); typesChart(A); daysChart(A); levelHistory(); }
+  function draw() { const A = aggregate(); tiles(A); accuracyChart(A); tapChart(); typesChart(A); daysChart(A); levelHistory(); }
 
   // ---- Export / import ----
   function exportData() {
@@ -271,7 +311,8 @@
       let data;
       try { data = JSON.parse(txt); } catch { msg.textContent = "That file isn't a Note Length export."; return; }
       const inc = data && data.app === 'note-length' && data.progress;
-      if (!inc || !Array.isArray(inc.history)) { msg.textContent = "That file isn't a Note Length export."; return; }
+      if (inc && !Array.isArray(inc.history)) inc.history = [];
+      if (!inc) { msg.textContent = "That file isn't a Note Length export."; return; }
       msg.replaceChildren(document.createTextNode(`The file has ${inc.history.length} bars; you have ${App.progress.history.length} here. `));
       const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.style.marginLeft = '6px'; b.onclick = fn; msg.appendChild(b); };
       mk('Merge them', () => {
@@ -281,6 +322,8 @@
         P.history.sort((a, b) => a.t - b.t);
         const lseen = new Set((P.levels || []).map((l) => l.t));
         P.levels = [...(P.levels || []), ...(inc.levels || []).filter((l) => !lseen.has(l.t))].sort((a, b) => a.t - b.t);
+        const tseen = new Set((P.taps || []).map((b) => b.t));
+        P.taps = [...(P.taps || []), ...(inc.taps || []).filter((b) => !tseen.has(b.t))].sort((a, b) => a.t - b.t);
         P.level = Math.max(P.level, inc.level || 1);
         recount(P); done('Merged.');
       });
