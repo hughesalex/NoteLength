@@ -79,7 +79,7 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 
 /* ---- Rhythm blocks ---- */
 .lanewrap { padding:8px 0 0; overflow:hidden; position:relative; }
-.lanewrap::after { content:'spills over →'; position:absolute; right:6px; top:30px; font:12px system-ui; color:var(--bad); }
+.lanewrap.over::after { content:'spills over →'; position:absolute; right:6px; top:30px; font:12px system-ui; color:var(--bad); }
 .lane { width:calc(100% - 110px); position:relative; height:66px; border:2px dashed var(--line); border-radius:8px; background:#fff; }
 .lane.drop-hover { border-color:var(--accent); background:#f6f3ff; }
 .eq { font-size:21px; margin:14px 0 4px; font-family:Georgia, serif; }

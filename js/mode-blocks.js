@@ -34,6 +34,7 @@
     const parts = S.built.map((n) => NL.frac(NL.beats(n, ts)));
     const full = Math.abs(used - ts.num) < 1e-9;
     eq.className = 'eq' + (full ? ' ok' : used > ts.num ? ' over' : '');
+    lane.parentElement.classList.toggle('over', used > ts.num + 1e-9); // "spills over" label only when it really does
     const tail = full ? ': a full bar ✓' : used > ts.num ? `: ${NL.frac(used - ts.num)} too many!` : `, ${NL.frac(ts.num - used)} still to fill`;
     eq.innerHTML = parts.length ? `${parts.join(' + ')} = <span class="tot">${NL.frac(used)} ${NL.unitName(ts, used !== 1)}</span>${tail}` : `<span class="tot">0</span> of ${ts.num} ${NL.unitName(ts)}`;
   }
