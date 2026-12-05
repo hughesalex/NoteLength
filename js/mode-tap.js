@@ -68,6 +68,18 @@
       + '<span>Change the level in the sidebar (it\'s shared with Name &amp; count, which is where you level up).</span>';
   }
 
+  // Bouncing ball in the tap box: it lands on every beat (count-in and bar), so you can see each beat coming.
+  function bounce(t, beatSec) {
+    const ball = $('tBall');
+    const ph = ((t / beatSec) % 1 + 1) % 1; // 0 at each beat
+    const h = Math.sin(Math.PI * ph); // 0 on the beat, 1 at the top
+    ball.hidden = false;
+    ball.style.transform = `translateY(${-h * 46}px)`;
+    ball.classList.toggle('counting', t < -0.02);
+    const landed = ph < 0.08 || ph > 0.97;
+    ball.classList.toggle('land', landed);
+  }
+
   const beatLight = (i) => [...$('tBeats').children].forEach((b, j) => b.classList.toggle('on', j === i));
   function pad(big, small) { $('tPadBig').textContent = big; if (small != null) $('tPadSmall').textContent = small; }
 
@@ -93,12 +105,24 @@
     const loop = () => {
       if (!S.run) return;
       const t = NL.now() - S.run.lat - S.run.start; // seconds since the bar began, as heard
+      bounce(t, beatSec);
       if (t < 0) {
-        ph.hidden = false; ph.classList.add('parked'); // waits at the start of the bar during the count-in
         const i = Math.floor((t + ts.num * beatSec) / beatSec);
         beatLight(i);
-        pad(i >= 0 ? String(i + 1) : '…', demo ? 'Count-in: just listen and watch' : 'Count-in: get ready to tap on the first note');
+        ph.hidden = false;
+        // Lead-in: the line waits just before the bar, then during the last count-in beat it glides in at
+        // playing speed, reaching the first note exactly on beat 1 (no jump at the moment you need to tap).
+        const x0 = S.geo.xAtQ(0), beatW = S.geo.xAtQ(Math.min(4 / ts.den, NL.barQuarters(ts))) - x0;
+        const startX = Math.max(-10 / S.geo.scale, x0 - beatW);
+        const k = t > -beatSec ? 1 + t / beatSec : 0; // 0 → 1 over the last count-in beat
+        ph.classList.toggle('parked', k === 0);
+        ph.style.left = 14 + (startX + (x0 - startX) * k) * S.geo.scale + 'px';
+        const last = i === ts.num - 1;
+        $('tPad').classList.toggle('ready', last);
+        pad(i < 0 ? '…' : last ? `${i + 1}… ready` : String(i + 1),
+          demo ? 'Count-in: just listen and watch' : last ? 'First tap when the ball lands and the line reaches the first note' : 'Count-in: don\'t tap yet');
       } else {
+        $('tPad').classList.remove('ready');
         const b = Math.min(ts.num - 1, Math.floor(t / beatSec));
         beatLight(b);
         pad('Beat ' + (b + 1), demo ? 'Watch: one tap as each note starts, then wait' : 'Tap as each note starts');
@@ -129,6 +153,8 @@
   }
   function afterRun() {
     S.endedAt = performance.now();
+    $('tBall').hidden = true;
+    $('tPad').classList.remove('ready');
     beatLight(-1);
     $('tPad').classList.remove('live');
     $('tPh').hidden = true;
