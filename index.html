@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css?v=17">
-<script src="lib/vexflow-bravura.js?v=17"></script>
-<script src="lib/piano-samples.js?v=17"></script>
-<script src="lib/common.js?v=17"></script>
-<script src="lib/generator.js?v=17"></script>
+<link rel="stylesheet" href="css/app.css?v=18">
+<script src="lib/vexflow-bravura.js?v=18"></script>
+<script src="lib/piano-samples.js?v=18"></script>
+<script src="lib/common.js?v=18"></script>
+<script src="lib/generator.js?v=18"></script>
 </head>
 <body>
 <div class="app">
@@ -50,8 +50,6 @@
       <div class="divide" id="divide">
         <div class="t" id="divT"></div>
         <div class="cells" id="cells"></div>
-        <div id="ansT" hidden></div>
-        <div class="cells answer" id="cellsAns" hidden></div>
         <div class="scale" id="scale"></div>
         <div class="running" id="sumLine" hidden></div>
       </div>
@@ -76,7 +74,7 @@
       <div class="howto" id="tHow">
         <b>How it works.</b> Tap the big box below (or press <b>Start</b>, or Space) to begin. First you'll hear a count-in: one bar of clicks (1, 2, 3…), so you feel the speed. Don't tap yet.
         Then a line moves across the bar. <b>Tap once at the moment each note starts</b>: click or touch the big box, or press Space.
-        <b>Don't hold the tap down.</b> For a long note you tap once and then wait while it lasts; for a rest you don't tap at all.
+        <b>Don't hold the tap down.</b> For a long note you tap once and then wait while it lasts; for a rest you don't tap at all; and for notes joined by a tie (a curve between two notes of the same pitch) you tap only the first, then wait while the tied notes last.
         The ▲ marks under the music show where each tap goes.
         <div class="ex"><b>Example:</b> crotchet, crotchet, minim in 4/4. Tap on 1, tap on 2, tap on 3, then wait through 4 (the minim lasts for beats 3 and 4). That's 3 taps.</div>
         <div>Not sure? Press <b>👀 Demo</b> to watch and hear this bar tapped for you first. <a href="#" id="tHideHow" class="howlink">Hide these instructions</a></div>
@@ -165,12 +163,12 @@
   </main>
 </div>
 
-<script src="js/app.js?v=17"></script>
-<script src="js/mode-name.js?v=17"></script>
-<script src="js/mode-blocks.js?v=17"></script>
-<script src="js/mode-calc.js?v=17"></script>
-<script src="js/mode-tap.js?v=17"></script>
-<script src="js/mode-progress.js?v=17"></script>
+<script src="js/app.js?v=18"></script>
+<script src="js/mode-name.js?v=18"></script>
+<script src="js/mode-blocks.js?v=18"></script>
+<script src="js/mode-calc.js?v=18"></script>
+<script src="js/mode-tap.js?v=18"></script>
+<script src="js/mode-progress.js?v=18"></script>
 <script>App.start();</script>
 </body>
 </html>

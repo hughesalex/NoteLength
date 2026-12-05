@@ -50,22 +50,26 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 #fb { font-size:15px; }
 .divide { margin-top:16px; }
 .divide .t { font-size:14px; margin-bottom:6px; } .divide .t b { color:var(--c, var(--accent)); }
-.cells { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; user-select:none; }
-.cell2 { flex:1; height:58px; position:relative; border-left:1px solid #efe9df; cursor:pointer; display:flex; align-items:flex-start; justify-content:center; padding-top:4px; font-size:11px; color:var(--muted); }
+.cells { display:flex; flex-wrap:wrap; gap:10px; user-select:none; }
+.barseg { flex:1 1 300px; min-width:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; position:relative; }
+.barseg .barlbl { font-size:11px; line-height:16px; padding-left:6px; color:var(--muted); background:#faf7f2; border-bottom:1px solid var(--line); }
+.urow, .arow { display:flex; }
+.arow[hidden] { display:none; }
+.cell2 { flex:1; min-width:0; height:58px; position:relative; border-left:1px solid #efe9df; cursor:pointer; display:flex; align-items:flex-start; justify-content:center; padding-top:4px; font-size:11px; color:var(--muted); }
 .cell2.beat { border-left:2px solid #cfc5b3; } .cell2:first-child { border-left:0; }
 .cell2.beat span { font-weight:700; color:var(--ink); font-size:13px; }
 .cell2 .fill { position:absolute; left:0; right:0; bottom:0; height:32px; color:#fff; font-size:12px; line-height:32px; text-align:left; padding-left:4px; overflow:hidden; white-space:nowrap; }
 .cell2 .fill.rest { background:repeating-linear-gradient(45deg, #adb5bd 0 6px, #ced4da 6px 12px) !important; color:#212529; }
 .cell2.preview .fill { opacity:.35; }
 .cell2.wrong .fill { box-shadow:inset 0 -4px 0 var(--bad); }
-.cells.allok { border:2px solid var(--ok); box-shadow:0 0 0 3px rgba(43,138,62,.15); }
+.cells.allok .barseg { border:2px solid var(--ok); box-shadow:0 0 0 3px rgba(43,138,62,.15); }
 .divide .okmsg { color:var(--ok); font-weight:700; }
-.cells:has(+ #ansT:not([hidden])) { border-bottom-left-radius:0; border-bottom-right-radius:0; }
-.cells[hidden] { display:none; }
-.cells.answer { pointer-events:none; border-top:0; border-top-left-radius:0; border-top-right-radius:0; }
-.cells.answer .cell2 { height:30px; padding:0; cursor:default; border-top:2px solid #fff; }
-.cells.answer .fill { top:0; bottom:0; height:auto; line-height:28px; }
-.cells.answer .cell2.fixed .fill { box-shadow:inset 0 -4px 0 var(--ok); }
+.arow { pointer-events:none; }
+.arow .cell2 { height:30px; padding:0; cursor:default; border-top:2px solid #fff; }
+.arow .fill { top:0; bottom:0; height:auto; line-height:28px; }
+.arow .cell2.fixed .fill { box-shadow:inset 0 -4px 0 var(--ok); }
+.card .tiesym { font-size:12px; color:var(--c); font-weight:700; margin:-1px 0 -1px 4px; }
+.grid .cell.bar { border-left:3px solid var(--ink); }
 .scale { font-size:12px; color:var(--muted); margin-top:6px; }
 .timeline { margin-top:18px; } .timeline .t { font-size:13px; color:var(--muted); margin-bottom:6px; }
 .grid { position:relative; height:66px; border:1px solid var(--line); border-radius:8px; background:#fff; overflow:hidden; }
@@ -197,6 +201,7 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 .ttrack { position:relative; height:92px; margin-top:10px; background:#fbf8f2; border-radius:8px; }
 .ttrack .tick { position:absolute; top:22px; bottom:22px; border-left:2px dashed #d8cfbf; }
 .ttrack .tick span { position:absolute; bottom:-20px; left:-4px; font-size:12px; font-weight:700; color:var(--ink); }
+.ttrack .tick.barl { border-left:3px solid #bfb39d; }
 .ttrack .tick.note { border-left:3px solid var(--ink); margin-left:-1px; }
 .ttrack .nlbl { position:absolute; top:3px; transform:translateX(-50%); width:18px; height:18px; border-radius:50%; background:var(--ink); color:#fff; font-size:11px; font-weight:700; line-height:18px; text-align:center; }
 .ttrack .tapdot { position:absolute; top:40px; width:14px; height:14px; margin-left:-7px; border-radius:50%; border:2px solid #fff; box-sizing:content-box; }

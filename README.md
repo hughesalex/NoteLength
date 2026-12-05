@@ -10,14 +10,14 @@ To use it offline, open `index.html` in a browser (double-clicking it works). No
 
 ## Modes
 
-- **Name & count**: a random bar at your level. Name each note, then mark how long it lasts on a 16-section (semiquaver) grid. Check scores names and lengths separately and shows how the bar divides up.
-- **Tap the rhythm**: after a one-bar count-in, tap (click, touch or Space) once as each note starts. Shows how many milliseconds early or late each tap was, with a demo, adjustable speed and tap guides.
+- **Name & count**: a random bar at your level. Name each note, then mark how long it lasts on a 16-section (semiquaver) grid. Check scores names and lengths separately and shows how the bar divides up. Tied notes are named one by one but marked as one sound.
+- **Tap the rhythm**: after a one-bar count-in, tap (click, touch or Space) once as each note starts (only the first of tied notes). Shows how many milliseconds early or late each tap was, with a demo, adjustable speed and tap guides.
 - **Build a bar**: build a bar from blocks whose width is the note's length.
 - **Note calculator**: add up any notes across several bars, with dashed bar lines for the chosen time signature. A note that hangs over a bar line is flagged, and one tap rewrites it as tied notes.
 
 ## Levels
 
-Ten levels, from semibreves/minims/crotchets up to semiquavers, 6/8, swing and everything mixed. Five perfect bars in a row moves you up a level. Progress is saved in your browser (localStorage); there's a reset link in the sidebar.
+Twelve levels, from semibreves/minims/crotchets up to semiquavers, 6/8, swing and everything mixed. Levels 5 and 6 teach ties: notes tied over the bar line (two-bar exercises), and the same length written different ways (a dotted crotchet or a crotchet tied to a quaver). Ties keep turning up in the later levels. Five perfect bars in a row moves you up a level. Progress is saved in your browser (localStorage); there's a reset link in the sidebar.
 
 ## Files
 

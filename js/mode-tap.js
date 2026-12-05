@@ -6,10 +6,15 @@
   const S = { bar: null, run: null, demo: false, taps: [], hint: false, geo: null };
 
   const unit = (ts) => NL.unitName(ts, true);
+  // A note tied from the one before is held, not tapped.
+  const held = (notes, i) => i > 0 && notes[i - 1].tie && !notes[i - 1].rest;
+  const tapped = (notes, i) => !notes[i].rest && !held(notes, i);
+  const totalQ = () => NL.barQuarters(S.bar.ts) * S.bar.bars;
 
   function newBar() {
     if (S.run) stopRun();
     S.bar = NL.generate(App.level());
+    S.bar.bars ||= 1;
     S.hint = false;
     $('tResult').hidden = true;
     draw();
@@ -17,18 +22,21 @@
   }
 
   function draw() {
-    const { notes, ts } = S.bar;
+    const { notes, ts, bars } = S.bar;
     $('tSub').textContent = `Level ${S.bar.level}. Time signature ${NL.tsLabel(ts)}: the count-in clicks ${ts.num} ${unit(ts)}.`
+      + (bars > 1 ? ' Two bars: keep going through the bar line.' : '')
+      + (notes.some((n) => n.tie) ? ' Tied notes are one sound: tap the first, then hold (don\'t tap) through the note it\'s tied to.' : '')
       + (ts.swing ? ' Swing: tap pairs of quavers long-short.' : '')
       + (ts.den === 8 ? ' In 6/8 the clicks are quavers.' : '');
     $('tBpmUnit').textContent = unit(ts) + ' per minute';
-    S.geo = NL.render($('tScore'), notes, ts, { aids: App.aids(), width: App.fitWidth($('tSheet'), 680) });
+    const barsAt = []; for (let b = 1; b < bars; b++) barsAt.push(b * NL.barQuarters(ts));
+    S.geo = NL.render($('tScore'), notes, NL.spanTs(ts, bars), { aids: App.aids(), width: App.fitWidth($('tSheet'), bars > 1 ? 900 : 680), tsLabel: `${ts.num}/${ts.den}`, barsAt, barLines: true });
     const sheet = $('tSheet');
     sheet.querySelectorAll('.guide,.demo-banner').forEach((e) => e.remove());
     if (S.demo) sheet.insertAdjacentHTML('beforeend', '<div class="demo-banner">DEMO</div>');
     if ($('tGuides').checked || S.demo) {
       notes.forEach((n, i) => {
-        if (n.rest) return;
+        if (!tapped(notes, i)) return;
         const g = document.createElement('div');
         g.className = 'guide'; g.textContent = '▲'; g.dataset.i = i;
         g.style.left = 14 + S.geo.xs[i].head * S.geo.scale + 'px';
@@ -38,14 +46,14 @@
     }
     // Beat ruler under the stave: a tick and number at every beat, so the sweep line's position is easy to read.
     const ruler = $('tRuler'); ruler.replaceChildren();
-    const beatQ = 4 / ts.den;
-    for (let b = 0; b <= ts.num; b++) {
-      const q = Math.min(b * beatQ, NL.barQuarters(ts));
-      const x = b === ts.num ? S.geo.endX : S.geo.xAtQ(q);
+    const beatQ = 4 / ts.den, NB = ts.num * bars;
+    for (let b = 0; b <= NB; b++) {
+      const q = Math.min(b * beatQ, totalQ());
+      const x = b === NB ? S.geo.endX : S.geo.xAtQ(q);
       const tk = document.createElement('div');
-      tk.className = 'rt' + (b === 0 || b === ts.num ? ' edge' : '') + (ts.den === 8 && b % 3 === 0 ? ' big' : '');
+      tk.className = 'rt' + (b % ts.num === 0 ? ' edge' : '') + (ts.den === 8 && b % 3 === 0 ? ' big' : '');
       tk.style.left = x * S.geo.scale + 'px';
-      if (b < ts.num) tk.innerHTML = `<span>${b + 1}</span>`;
+      if (b < NB) tk.innerHTML = `<span>${(b % ts.num) + 1}</span>`;
       ruler.appendChild(tk);
     }
     const ph = $('tPh');
@@ -64,6 +72,7 @@
     const extras = [];
     if (L.rests) extras.push('rests');
     if (L.stacc) extras.push('staccato');
+    if (L.barTie || L.inTie) extras.push(L.barTie >= 1 ? 'ties over the bar line (two bars)' : L.inTie >= 1 ? 'ties' : 'sometimes ties');
     $('tLevel').innerHTML = `<b>Level ${L.n}: ${L.title}.</b> Bars use ${names.join(', ')}${extras.length ? `, plus ${extras.join(' and ')}` : ''}, in ${L.ts.join(', ')}. `
       + '<span>Change the level in the sidebar (it\'s shared with Name &amp; count, which is where you level up).</span>';
   }
@@ -93,11 +102,11 @@
     const { notes, ts } = S.bar;
     const bpm = +$('tBpm').value;
     const played = demo ? notes : notes.map((n) => ({ ...n, rest: true }));
-    const r = NL.play(played, ts, bpm, { countIn: ts.num, metronome: $('tClick').checked });
+    const r = NL.play(played, ts, bpm, { countIn: ts.num, metronome: $('tClick').checked, bars: S.bar.bars });
     const beatSec = r.secPerQ * (4 / ts.den);
-    const barSec = NL.barQuarters(ts) * r.secPerQ;
+    const barSec = totalQ() * r.secPerQ;
     const on = NL.swungOnsets(notes, ts);
-    const pending = notes.map((n, i) => (n.rest ? null : on[i] * r.secPerQ));
+    const pending = notes.map((n, i) => (tapped(notes, i) ? on[i] * r.secPerQ : null));
     S.run = { start: r.start, secPerQ: r.secPerQ, lat: NL.latency(), raf: 0 };
     $('tPad').classList.add('live');
     $('tStart').disabled = $('tDemo').disabled = true;
@@ -112,7 +121,7 @@
         ph.hidden = false;
         // Lead-in: the line waits just before the bar, then during the last count-in beat it glides in at
         // playing speed, reaching the first note exactly on beat 1 (no jump at the moment you need to tap).
-        const x0 = S.geo.xAtQ(0), beatW = S.geo.xAtQ(Math.min(4 / ts.den, NL.barQuarters(ts))) - x0;
+        const x0 = S.geo.xAtQ(0), beatW = S.geo.xAtQ(Math.min(4 / ts.den, totalQ())) - x0;
         const startX = Math.max(-10 / S.geo.scale, x0 - beatW);
         const k = t > -beatSec ? 1 + t / beatSec : 0; // 0 → 1 over the last count-in beat
         ph.classList.toggle('parked', k === 0);
@@ -123,9 +132,9 @@
           demo ? 'Count-in: just listen and watch' : last ? 'First tap when the ball lands and the line reaches the first note' : 'Count-in: don\'t tap yet');
       } else {
         $('tPad').classList.remove('ready');
-        const b = Math.min(ts.num - 1, Math.floor(t / beatSec));
-        beatLight(b);
-        pad('Beat ' + (b + 1), demo ? 'Watch: one tap as each note starts, then wait' : 'Tap as each note starts');
+        const b = Math.min(ts.num * S.bar.bars - 1, Math.floor(t / beatSec));
+        beatLight(b % ts.num);
+        pad((S.bar.bars > 1 ? `Bar ${Math.floor(b / ts.num) + 1}, beat ` : 'Beat ') + ((b % ts.num) + 1), demo ? 'Watch: one tap as each note starts, then wait' : 'Tap as each note starts');
         pending.forEach((pt, i) => {
           if (pt == null || t < pt) return;
           pending[i] = null;
@@ -134,7 +143,7 @@
           if (demo) flash(true);
         });
         ph.hidden = false; ph.classList.remove('parked');
-        ph.style.left = 14 + S.geo.xAtQ(Math.min(t / r.secPerQ, NL.barQuarters(ts))) * S.geo.scale + 'px';
+        ph.style.left = 14 + S.geo.xAtQ(Math.min(t / r.secPerQ, totalQ())) * S.geo.scale + 'px';
       }
       if (t < barSec + 0.4) S.run.raf = requestAnimationFrame(loop);
       else finish();
@@ -208,7 +217,7 @@
     }
     pad('Tap here to start', 'or press Space. You\'ll hear a bar of count-in clicks, then tap here once as each note starts');
     const on = NL.swungOnsets(notes, ts);
-    const idx = notes.map((n, i) => (n.rest ? -1 : i)).filter((i) => i >= 0);
+    const idx = notes.map((n, i) => (tapped(notes, i) ? i : -1)).filter((i) => i >= 0);
     const expected = idx.map((i) => on[i] * secPerQ);
     const R = score(expected, S.taps);
     const missed = R.errs.filter((e) => e.err == null).length;
@@ -222,7 +231,7 @@
       const bits = [];
       if (missed) bits.push(`${missed} note${missed > 1 ? 's' : ''} had no tap near ${missed > 1 ? 'them' : 'it'}`);
       if (R.extra) bits.push(`${R.extra} extra tap${R.extra > 1 ? 's' : ''}`);
-      verdict = NL.cap(bits.join(' and ')) + '. Remember: one tap per note, none for rests, and just wait through long notes. Try the demo or a slower tempo.';
+      verdict = NL.cap(bits.join(' and ')) + '. Remember: one tap per note, none for rests or for a note tied from the one before, and just wait through long notes. Try the demo or a slower tempo.';
     } else if (Math.abs(avg) > 0.1) verdict = `You were mostly ${avg > 0 ? 'late' : 'early'}, by about ${Math.round(Math.abs(avg) * 1000)} ms. Try tapping ${avg > 0 ? 'a touch sooner' : 'a touch later'}.`;
     else verdict = 'Close. Look at the amber and red taps below.';
     $('tVerdict').textContent = verdict + (S.hint ? ' (You listened first this time.)' : '');
@@ -236,7 +245,7 @@
 
   function drawTrack(notes, ts, secPerQ, idx, expected, R) {
     const tr = $('tTrack'); tr.replaceChildren();
-    const total = NL.barQuarters(ts) * secPerQ;
+    const total = totalQ() * secPerQ;
     const pos = (t) => `${(Math.max(-0.02 * total, Math.min(total, t)) / total) * 94 + 3}%`;
     const add = (cls, left, txt, color) => {
       const d = document.createElement('div'); d.className = cls; d.style.left = left;
@@ -245,10 +254,10 @@
       tr.appendChild(d); return d;
     };
     const beatSec = secPerQ * (4 / ts.den);
-    for (let b = 0; b < ts.num; b++) add('tick', pos(b * beatSec), null).appendChild(Object.assign(document.createElement('span'), { textContent: b + 1 }));
+    for (let b = 0; b < ts.num * S.bar.bars; b++) add('tick' + (b && b % ts.num === 0 ? ' barl' : ''), pos(b * beatSec), null).appendChild(Object.assign(document.createElement('span'), { textContent: (b % ts.num) + 1 }));
     expected.forEach((e, k) => {
       const n = notes[idx[k]];
-      add('tick note', pos(e), null).title = NL.name(n);
+      add('tick note', pos(e), null).title = NL.name(n) + (n.tie ? ' (tied)' : '');
       add('nlbl', pos(e), String(idx[k] + 1));
     });
     const errOfTap = new Map(R.errs.filter((e) => e.err != null).map((e) => [e.tap, e.err]));
@@ -267,7 +276,7 @@
       $('tDemo').onclick = () => run(true);
       $('tNext').onclick = newBar;
       const st = App.progress.settings;
-      $('tListen').onclick = () => { if (S.run) return; S.hint = true; NL.play(S.bar.notes, S.bar.ts, +$('tBpm').value, { countIn: S.bar.ts.num, metronome: true }); };
+      $('tListen').onclick = () => { if (S.run) return; S.hint = true; NL.play(S.bar.notes, S.bar.ts, +$('tBpm').value, { countIn: S.bar.ts.num, metronome: true, bars: S.bar.bars }); };
       const how = (hide) => { $('tHow').hidden = hide; $('tShowHow').hidden = !hide; st.tapHideHow = hide; App.save(); };
       $('tHideHow').onclick = (e) => { e.preventDefault(); how(true); };
       $('tShowHow').onclick = (e) => { e.preventDefault(); how(false); };

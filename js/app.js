@@ -7,8 +7,22 @@
   const App = (window.App = { $, modes: {}, current: 'name' });
 
   // ---- Settings & progress (kept in this browser's localStorage) ----
-  const fresh = () => ({ level: 1, streak: 0, bars: 0, perfect: 0, names: {}, history: [], levels: [], settings: { aids: true, byNumber: false, mode: 'name' } });
-  try { App.progress = { ...fresh(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { App.progress = fresh(); }
+  const fresh = () => ({ level: 1, streak: 0, bars: 0, perfect: 0, names: {}, history: [], levels: [], settings: { aids: true, byNumber: false, mode: 'name' }, tieLevels: 1 });
+  // Progress saved before the two tie levels were added: renumber level 5 and up so they keep their meaning.
+  App.migrate = (P) => {
+    if (!P || P.tieLevels) return P;
+    const at = NL.LEVELS_ADDED_AT, by = NL.LEVELS_ADDED, up = (l) => (l >= at ? l + by : l);
+    if (P.level) P.level = Math.min(NL.LEVELS.length, up(P.level));
+    (P.history || []).forEach((b) => { if (b.lvl) b.lvl = up(b.lvl); });
+    (P.taps || []).forEach((b) => { if (b.lvl) b.lvl = up(b.lvl); });
+    (P.levels || []).forEach((l) => { if (l.level) l.level = up(l.level); });
+    P.tieLevels = 1;
+    return P;
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    App.progress = saved ? { ...fresh(), ...App.migrate({ ...saved }) } : fresh();
+  } catch { App.progress = fresh(); }
   App.fresh = fresh;
   App.fillLevels = () => fillLevels();
   App.save = () => { try { localStorage.setItem(STORE, JSON.stringify(App.progress)); } catch {} };

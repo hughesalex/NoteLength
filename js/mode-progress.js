@@ -313,6 +313,7 @@
       const inc = data && data.app === 'note-length' && data.progress;
       if (inc && !Array.isArray(inc.history)) inc.history = [];
       if (!inc) { msg.textContent = "That file isn't a Note Length export."; return; }
+      App.migrate(inc);
       msg.replaceChildren(document.createTextNode(`The file has ${inc.history.length} bars; you have ${App.progress.history.length} here. `));
       const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.style.marginLeft = '6px'; b.onclick = fn; msg.appendChild(b); };
       mk('Merge them', () => {
