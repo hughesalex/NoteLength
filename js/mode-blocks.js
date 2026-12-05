@@ -8,8 +8,8 @@
   const full = (b, ts) => Math.abs(b.reduce((a, n) => a + NL.quarters(n), 0) - NL.barQuarters(ts)) < 1e-9;
   const CHALLENGES = [
     { text: 'Make one sound that lasts <b>2½ crotchets</b>. No single note is that long, so tie two notes together.', test: (b) => NL.sounds(b).some((s) => s.idx.length > 1 && sumIs(s, 2.5)) },
-    { text: 'Fill a bar of <b>4/4</b> that uses a <b>crotchet tied to a quaver</b> where you could have used a dotted crotchet.', test: (b, ts) => ts.num === 4 && ts.den === 4 && full(b, ts) && NL.sounds(b).some((s) => kinds(b, s) === 'q~8') },
-    { text: 'Make <b>1½ crotchets</b> from three tied quavers. (Same length as a dotted crotchet.)', test: (b) => NL.sounds(b).some((s) => kinds(b, s) === '8~8~8') },
+    { text: 'In <b>4/4</b>, start with a crotchet, then make a sound of <b>1½ crotchets</b> on beat 2, written so beat 3 can still be seen.', test: (b, ts) => ts.num === 4 && ts.den === 4 && NL.sounds(b).some((s) => Math.abs(s.on - 1) < 1e-9 && kinds(b, s) === 'q~8') },
+    { text: 'In <b>4/4</b>, make a sound of <b>2½ crotchets</b> that starts on the <b>&amp; of beat 2</b> and lasts to the end of the bar.', test: (b, ts) => ts.num === 4 && ts.den === 4 && NL.sounds(b).some((s) => Math.abs(s.on - 1.5) < 1e-9 && kinds(b, s) === '8~h') },
     { text: 'Fill a bar of <b>3/4</b> with a single sound, <b>without</b> using a dotted minim.', test: (b, ts) => ts.num === 3 && ts.den === 4 && full(b, ts) && NL.sounds(b).length === 1 && b.length > 1 },
     { text: 'Make <b>3½ crotchets</b> as one sound, then fill the rest of a 4/4 bar.', test: (b, ts) => ts.num === 4 && ts.den === 4 && full(b, ts) && NL.sounds(b).some((s) => s.idx.length > 1 && sumIs(s, 3.5)) },
   ];
@@ -20,6 +20,43 @@
     if (b[n - 2].tie) b[n - 1].key = b[n - 2].key; // tied notes share a pitch
     else b[n - 1].key = App.pitchFor(b[n - 1], n - 1);
     draw();
+  }
+  // Tips on writing each tied sound the usual way (see NL.spellIssues for the rules).
+  function tips() {
+    const ts = S.ts, barQ = NL.barQuarters(ts), b = S.built;
+    const out = [];
+    NL.sounds(b).forEach((snd, k) => {
+      if (snd.rest || snd.on + snd.len > barQ + 1e-9) return;
+      const cur = snd.idx.map((i) => b[i]);
+      const issues = NL.spellIssues(cur, snd.on, ts);
+      // Single notes: only the middle-of-the-bar rule (an off-beat crotchet between quavers is a normal syncopation).
+      if (cur.length === 1 && !issues.some((x) => x.includes('middle'))) return;
+      const best = NL.bestSpelling(snd.on, snd.len, ts);
+      const name = cur.map((n) => NL.name(n)).join(' ⁀ ');
+      const bestName = best ? best.map((v) => NL.name(v)).join(' ⁀ ') : '';
+      const where = `from ${NL.countLabel(snd.on, ts) === '&' ? `the & of beat ${Math.floor(snd.on / NL.beatQ(ts)) + 1}` : `beat ${NL.countLabel(snd.on, ts)}`}`;
+      const len = `${NL.frac(snd.len * ts.den / 4)} ${NL.unitName(ts, snd.len * ts.den / 4 !== 1)}`;
+      if (!issues.length && best && best.length >= cur.length) { out.push({ ok: true, html: `✓ <b>${name}</b> (${len} ${where}) is written the usual way.` }); return; }
+      const why = issues.length ? `${NL.cap(issues.join('; '))}.` : `It works, but ${best.length === 1 ? 'one note does it' : 'it can be done with fewer notes'}.`;
+      out.push({ ok: false, html: `⚠ <b>${name}</b> (${len} ${where}): ${why} ${best ? `Usually written <b>${bestName}</b>.` : ''}`, fix: best && { snd, best } });
+    });
+    const box = $('bTips');
+    box.hidden = !out.length;
+    box.innerHTML = out.length ? '<div class="bt-h">How it would usually be written</div>' : '';
+    out.forEach((t) => {
+      const d = document.createElement('div'); d.className = 'bt ' + (t.ok ? 'ok' : 'warn'); d.innerHTML = t.html;
+      if (t.fix) {
+        const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = 'Use that';
+        btn.onclick = () => {
+          const { snd, best } = t.fix, last = b[snd.idx[snd.idx.length - 1]], key = b[snd.idx[0]].key;
+          b.splice(snd.idx[0], snd.idx.length, ...best.map((v, j) => ({ d: v.d, dots: v.dots, rest: false, stacc: false, key, tie: j < best.length - 1 ? true : !!last.tie })));
+          draw();
+        };
+        d.appendChild(btn);
+      }
+      box.appendChild(d);
+    });
+    if (out.length) box.insertAdjacentHTML('beforeend', '<div class="bt-rules">The rules: use as few tied notes as you can; a note that starts between beats is split at the next beat; in 4/4 keep beat 3 visible (only a note from beat 1, or a minim from beat 2, may run across it); in 6/8 a long note ends on a beat.</div>');
   }
   function undo() { S.built.pop(); if (S.built.length) S.built[S.built.length - 1].tie = false; draw(); }
   const BCOL = NL.LCOL;
@@ -60,6 +97,7 @@
     eq.className = 'eq' + (full ? ' ok' : used > ts.num ? ' over' : '');
     lane.parentElement.classList.toggle('over', used > ts.num + 1e-9); // "spills over" label only when it really does
     const tail = full ? ': a full bar ✓' : used > ts.num ? `: ${NL.frac(used - ts.num)} too many!` : `, ${NL.frac(ts.num - used)} still to fill`;
+    tips();
     const ch = CHALLENGES[S.chal % CHALLENGES.length];
     const met = ch.test(S.built, ts);
     $('bChal').innerHTML = `${met ? '✅' : '💡'} ${ch.text}${met ? ' <b style="color:var(--ok)">Done!</b>' : ''} <a href="#" id="bNextChal" style="color:var(--accent)">another</a>`;
