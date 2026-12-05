@@ -13,7 +13,7 @@
     S.hint = false;
     $('tResult').hidden = true;
     draw();
-    pad('Press Start', 'then tap here, or press Space, once at the start of each note');
+    pad('Tap here to start', 'or press Space. You\'ll hear a bar of count-in clicks, then tap here once as each note starts');
   }
 
   function draw() {
@@ -99,9 +99,10 @@
     S.run = null; S.demo = false;
     afterRun();
     draw();
-    pad('Press Start', 'then tap here, or press Space, once at the start of each note');
+    pad('Tap here to start', 'or press Space. You\'ll hear a bar of count-in clicks, then tap here once as each note starts');
   }
   function afterRun() {
+    S.endedAt = performance.now();
     beatLight(-1);
     $('tPad').classList.remove('live');
     $('tPh').hidden = true;
@@ -115,7 +116,12 @@
 
   function tap() {
     flash();
-    if (!S.run || S.demo) return;
+    if (!S.run) {
+      // Idle: the pad doubles as the Start button. Ignore taps just after a bar ends, so a late last tap doesn't restart it.
+      if (performance.now() - (S.endedAt || 0) > 800) run(false);
+      return;
+    }
+    if (S.demo) return;
     const t = NL.now() - S.run.lat - S.run.start;
     if (t < -0.3) return; // still counting in
     S.taps.push(t);
@@ -145,10 +151,10 @@
     afterRun();
     if (S.demo) {
       S.demo = false; draw();
-      pad('Your turn', 'Press Start, then tap once as each note starts');
+      pad('Your turn: tap here to start', 'or press Space. After the count-in, tap once as each note starts');
       return;
     }
-    pad('Press Start', 'then tap here, or press Space, once at the start of each note');
+    pad('Tap here to start', 'or press Space. You\'ll hear a bar of count-in clicks, then tap here once as each note starts');
     const on = NL.swungOnsets(notes, ts);
     const idx = notes.map((n, i) => (n.rest ? -1 : i)).filter((i) => i >= 0);
     const expected = idx.map((i) => on[i] * secPerQ);
