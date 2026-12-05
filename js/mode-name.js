@@ -50,6 +50,7 @@
     });
     $('divide').hidden = App.byNumber();
     $('tl').hidden = true;
+    $('sumLine').hidden = true;
     $('fb').textContent = '';
     drawCells();
   }
@@ -87,9 +88,14 @@
     }
     S.hover = hover;
     wrap.onmouseleave = () => { if (!S.checked) drawCells(); };
+    // After checking: all lengths right → the bar turns green; otherwise the correct lengths appear right underneath.
+    const lensOk = !!correct && correct.every((e, i) => S.ends[i] === e);
+    wrap.classList.toggle('allok', lensOk);
+    $('ansT').hidden = $('cellsAns').hidden = !correct || lensOk;
+    if (correct && !lensOk) drawAnswerRow(correct);
     const n = notes[S.active];
     $('divide').style.setProperty('--c', col(S.active));
-    $('divT').innerHTML = S.checked ? 'Your answer (red underline = wrong length):'
+    $('divT').innerHTML = S.checked ? (lensOk ? '<span class="okmsg">✓ All lengths right</span>' : 'Your answer (red underline = wrong length):')
       : S.active < notes.length ? `Click the section where <b>${n.rest ? 'rest' : 'note'} ${S.active + 1}</b> ends.` : 'All marked. Now press Check, or click a section to change it.';
     const left = N - (S.ends.at(-1) || 0);
     $('scale').textContent = `1 section = a semiquaver (¼ of a crotchet). ${S.ends.length ? `${left} section${left === 1 ? '' : 's'} left.` : `${N} sections in this bar.`}`;
@@ -101,6 +107,32 @@
       const b = cells / 4 * ts.den / 4;
       len.innerHTML = cells ? `<b>${cells}</b> section${cells === 1 ? '' : 's'} = ${NL.frac(b)} ${NL.unitName(ts, b !== 1)}` : '';
     });
+  }
+
+  // The correct division of the bar, drawn on the same grid directly under the user's answer.
+  function drawAnswerRow(correct) {
+    const { notes, ts } = S.bar;
+    const N = cellsInBar(ts);
+    const row = $('cellsAns'); row.innerHTML = '';
+    const owner = new Array(N).fill(-1);
+    correct.forEach((end, i) => { const st = i ? correct[i - 1] : 0; for (let c = st; c < end; c++) owner[c] = i; });
+    for (let c = 0; c < N; c++) {
+      const q = c / 4;
+      const isBeat = Math.abs((q / (ts.den === 8 ? 1.5 : 4 / ts.den)) % 1) < 1e-6;
+      const d = document.createElement('div');
+      d.className = 'cell2' + (isBeat ? ' beat' : '');
+      d.innerHTML = `<span>${NL.countLabel(q, ts)}</span>`;
+      const o = owner[c];
+      if (o >= 0) {
+        const f = document.createElement('div');
+        f.className = 'fill' + (notes[o].rest ? ' rest' : '');
+        f.style.background = col(o);
+        if (c === (o ? correct[o - 1] : 0)) f.textContent = `${o + 1} · ${NL.name(notes[o])}`;
+        d.appendChild(f);
+        if (S.ends[o] !== correct[o]) d.classList.add('fixed');
+      }
+      row.appendChild(d);
+    }
   }
 
   function clickCell(c, owner) {
@@ -144,7 +176,9 @@
       g.appendChild(b);
       parts.push(NL.frac(NL.beats(n, ts)));
     });
-    $('running').innerHTML = `${parts.join(' + ')} = <b>${ts.num}</b> ${NL.unitName(ts)}: a full bar of ${ts.num}/${ts.den}`;
+    const sum = `${parts.join(' + ')} = <b>${ts.num}</b> ${NL.unitName(ts)}: a full bar of ${ts.num}/${ts.den}`;
+    $('running').innerHTML = sum;
+    return sum;
   }
 
   function check() {
@@ -188,8 +222,10 @@
     const N = notes.length;
     $('fb').textContent = `Names ${names} of ${N} right · lengths ${lens} of ${N} right`;
     if (!App.byNumber()) drawCells();
-    $('tl').hidden = false;
-    drawAnswer();
+    // With the grid, the answer is shown in the grid itself; the separate answer bar is only for "answer with numbers".
+    const sum = drawAnswer();
+    $('tl').hidden = !App.byNumber();
+    $('sumLine').innerHTML = sum; $('sumLine').hidden = App.byNumber();
     App.record(results, { level: S.bar.level, ts: NL.tsLabel(ts) });
   }
 

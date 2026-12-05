@@ -57,6 +57,13 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 .cell2 .fill.rest { background:repeating-linear-gradient(45deg, #adb5bd 0 6px, #ced4da 6px 12px) !important; color:#212529; }
 .cell2.preview .fill { opacity:.35; }
 .cell2.wrong .fill { box-shadow:inset 0 -4px 0 var(--bad); }
+.cells.allok { border:2px solid var(--ok); box-shadow:0 0 0 3px rgba(43,138,62,.15); }
+.divide .okmsg { color:var(--ok); font-weight:700; }
+.anst { font-size:13px; color:var(--muted); margin:6px 0 4px; }
+.cells.answer { pointer-events:none; }
+.cells.answer .cell2 { height:48px; cursor:default; }
+.cells.answer .fill { height:24px; line-height:24px; }
+.cells.answer .cell2.fixed .fill { box-shadow:inset 0 -4px 0 var(--ok); }
 .scale { font-size:12px; color:var(--muted); margin-top:6px; }
 .timeline { margin-top:18px; } .timeline .t { font-size:13px; color:var(--muted); margin-bottom:6px; }
 .grid { position:relative; height:66px; border:1px solid var(--line); border-radius:8px; background:#fff; overflow:hidden; }
