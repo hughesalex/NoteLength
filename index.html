@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css?v=6">
-<script src="lib/vexflow-bravura.js?v=6"></script>
-<script src="lib/piano-samples.js?v=6"></script>
-<script src="lib/common.js?v=6"></script>
-<script src="lib/generator.js?v=6"></script>
+<link rel="stylesheet" href="css/app.css?v=7">
+<script src="lib/vexflow-bravura.js?v=7"></script>
+<script src="lib/piano-samples.js?v=7"></script>
+<script src="lib/common.js?v=7"></script>
+<script src="lib/generator.js?v=7"></script>
 </head>
 <body>
 <div class="app">
@@ -70,6 +70,7 @@
     <section id="m-tap" hidden>
       <h2>Tap the rhythm</h2>
       <div class="sub" id="tSub"></div>
+      <div class="tlevel ui" id="tLevel"></div>
       <div class="howto" id="tHow">
         <b>How it works.</b> Tap the big box below (or press <b>Start</b>, or Space) to begin. First you'll hear a count-in: one bar of clicks (1, 2, 3…), so you feel the speed. Don't tap yet.
         Then a line moves across the bar. <b>Tap once at the moment each note starts</b>: click or touch the big box, or press Space.
@@ -79,7 +80,7 @@
         <div>Not sure? Press <b>👀 Demo</b> to watch and hear this bar tapped for you first. <a href="#" id="tHideHow" class="howlink">Hide these instructions</a></div>
       </div>
       <a href="#" id="tShowHow" class="howlink" hidden>Show how it works</a>
-      <div class="sheet" id="tSheet"><div id="tScore"></div><div class="playhead" id="tPh" hidden></div></div>
+      <div class="sheet" id="tSheet"><div id="tScore"></div><div class="truler" id="tRuler"></div><div class="playhead" id="tPh" hidden></div></div>
       <div class="row ui tctl">
         <label>Speed <input type="range" id="tBpm" min="30" max="100" value="40"> <b id="tBpmV">40</b> <span id="tBpmUnit">crotchets per minute</span></label>
         <label><input type="checkbox" id="tGuides" checked> Tap guides ▲</label>
@@ -180,13 +181,13 @@
   </main>
 </div>
 
-<script src="js/app.js?v=6"></script>
-<script src="js/mode-name.js?v=6"></script>
-<script src="js/mode-blocks.js?v=6"></script>
-<script src="js/mode-fill.js?v=6"></script>
-<script src="js/mode-calc.js?v=6"></script>
-<script src="js/mode-tap.js?v=6"></script>
-<script src="js/mode-progress.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/mode-name.js?v=7"></script>
+<script src="js/mode-blocks.js?v=7"></script>
+<script src="js/mode-fill.js?v=7"></script>
+<script src="js/mode-calc.js?v=7"></script>
+<script src="js/mode-tap.js?v=7"></script>
+<script src="js/mode-progress.js?v=7"></script>
 <script>App.start();</script>
 </body>
 </html>

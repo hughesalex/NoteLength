@@ -36,11 +36,36 @@
         sheet.appendChild(g);
       });
     }
+    // Beat ruler under the stave: a tick and number at every beat, so the sweep line's position is easy to read.
+    const ruler = $('tRuler'); ruler.replaceChildren();
+    const beatQ = 4 / ts.den;
+    for (let b = 0; b <= ts.num; b++) {
+      const q = Math.min(b * beatQ, NL.barQuarters(ts));
+      const x = b === ts.num ? S.geo.endX : S.geo.xAtQ(q);
+      const tk = document.createElement('div');
+      tk.className = 'rt' + (b === 0 || b === ts.num ? ' edge' : '') + (ts.den === 8 && b % 3 === 0 ? ' big' : '');
+      tk.style.left = x * S.geo.scale + 'px';
+      if (b < ts.num) tk.innerHTML = `<span>${b + 1}</span>`;
+      ruler.appendChild(tk);
+    }
     const ph = $('tPh');
-    ph.style.top = 10 + (S.geo.stave.getYForLine(0) - 14) * S.geo.scale + 'px';
-    ph.style.height = (S.geo.stave.getYForLine(4) - S.geo.stave.getYForLine(0) + 28) * S.geo.scale + 'px';
-    ph.hidden = true;
+    ph.style.top = 10 + (S.geo.stave.getYForLine(0) - 18) * S.geo.scale + 'px';
+    ph.style.height = Math.max(40, ruler.offsetTop + ruler.offsetHeight - (S.geo.stave.getYForLine(0) - 18) * S.geo.scale - 10) + 'px';
+    ph.style.left = 14 + S.geo.xAtQ(0) * S.geo.scale + 'px';
+    ph.hidden = true; ph.classList.remove('parked');
+    levelInfo();
     $('tBeats').innerHTML = '<i></i>'.repeat(ts.num);
+  }
+
+  // Which notes this level draws from (the Level picker in the sidebar is shared with Name & count).
+  function levelInfo() {
+    const L = NL.LEVELS[S.bar.level - 1];
+    const names = L.durs.map((t) => NL.name({ d: t.replace('.', ''), dots: t.includes('.') ? 1 : 0 }));
+    const extras = [];
+    if (L.rests) extras.push('rests');
+    if (L.stacc) extras.push('staccato');
+    $('tLevel').innerHTML = `<b>Level ${L.n}: ${L.title}.</b> Bars use ${names.join(', ')}${extras.length ? `, plus ${extras.join(' and ')}` : ''}, in ${L.ts.join(', ')}. `
+      + '<span>Change the level in the sidebar (it\'s shared with Name &amp; count, which is where you level up).</span>';
   }
 
   const beatLight = (i) => [...$('tBeats').children].forEach((b, j) => b.classList.toggle('on', j === i));
@@ -69,6 +94,7 @@
       if (!S.run) return;
       const t = NL.now() - S.run.lat - S.run.start; // seconds since the bar began, as heard
       if (t < 0) {
+        ph.hidden = false; ph.classList.add('parked'); // waits at the start of the bar during the count-in
         const i = Math.floor((t + ts.num * beatSec) / beatSec);
         beatLight(i);
         pad(i >= 0 ? String(i + 1) : '…', demo ? 'Count-in: just listen and watch' : 'Count-in: get ready to tap on the first note');
@@ -83,7 +109,7 @@
           if (g) { g.classList.remove('now'); void g.offsetWidth; g.classList.add('now'); }
           if (demo) flash(true);
         });
-        ph.hidden = false;
+        ph.hidden = false; ph.classList.remove('parked');
         ph.style.left = 14 + S.geo.xAtQ(Math.min(t / r.secPerQ, NL.barQuarters(ts))) * S.geo.scale + 'px';
       }
       if (t < barSec + 0.4) S.run.raf = requestAnimationFrame(loop);
@@ -234,7 +260,7 @@
       });
       newBar();
     },
-    show() {},
+    show() { if (!S.run) draw(); },
     hide() { stopRun(); },
     newBar,
     refresh() { if (!S.run) draw(); },

@@ -156,7 +156,14 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 #tShowHow { display:inline-block; margin:0 0 10px; }
 #tShowHow[hidden] { display:none; }
 .howto .ex { margin:8px 0 10px; color:var(--muted); }
-.playhead { position:absolute; width:3px; margin-left:-1px; background:var(--accent); border-radius:2px; pointer-events:none; }
+.playhead { position:absolute; width:4px; margin-left:-2px; background:var(--bad); border-radius:2px; pointer-events:none; box-shadow:0 0 6px rgba(201,42,42,.45); z-index:2; }
+.playhead.parked { opacity:.35; box-shadow:none; }
+.truler { position:relative; height:26px; margin:2px 0 4px; font:12px system-ui, sans-serif; }
+.truler .rt { position:absolute; top:0; height:8px; border-left:2px solid #cfc5b3; }
+.truler .rt.edge, .truler .rt.big { height:12px; border-left-color:var(--ink); }
+.truler .rt span { position:absolute; top:9px; left:-5px; font-weight:700; color:var(--ink); }
+.tlevel { font-size:13.5px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:12px; }
+.tlevel span { color:var(--muted); }
 .guide { position:absolute; transform:translateX(-50%); color:var(--accent); font-size:15px; pointer-events:none; }
 .guide.now { animation:glow .35s; } @keyframes glow { 50% { transform:translateX(-50%) scale(1.8); } }
 .demo-banner { position:absolute; right:10px; top:8px; background:var(--accent); color:#fff; font:700 12px system-ui; padding:3px 8px; border-radius:6px; }
