@@ -58,7 +58,7 @@
     $('resetProg').onclick = (e) => {
       e.preventDefault();
       if (!$('resetProg').dataset.sure) { $('resetProg').dataset.sure = 1; $('resetProg').textContent = 'Click again to reset everything'; return; }
-      App.progress = fresh(); App.save(); fillLevels(); App.renderStats(); App.modes.name.newBar();
+      App.progress = fresh(); App.save(); fillLevels(); App.renderStats(); App.modes.name.newBar(); App.modes.tap && App.modes.tap.newBar();
     };
   };
 
@@ -91,6 +91,8 @@
 
   // ---- Mode switching ----
   App.show = (mode) => {
+    const prev = App.modes[App.current];
+    if (prev && prev.hide && App.current !== mode) prev.hide();
     App.current = mode;
     App.progress.settings.mode = mode; App.save();
     document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
@@ -109,7 +111,7 @@
     NL.pianoLoading.then((ok) => { $('soundStatus').textContent = ok ? '' : ` (piano unavailable: ${NL.pianoError}; using tones)`; });
     $('sound').onchange = () => { S.sound = $('sound').value; NL.useTones = S.sound === 'tones'; App.save(); };
     fillLevels(); App.renderStats();
-    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; (App.progress.levels ||= []).push({ t: Date.now(), level: App.progress.level, how: 'chosen' }); App.save(); App.renderStats(); App.modes.name.newBar(); };
+    $('level').onchange = () => { App.progress.level = +$('level').value; App.progress.streak = 0; (App.progress.levels ||= []).push({ t: Date.now(), level: App.progress.level, how: 'chosen' }); App.save(); App.renderStats(); App.modes.name.newBar(); App.modes.tap && App.modes.tap.newBar(); };
     $('aids').onchange = () => { S.aids = App.aids(); App.save(); Object.values(App.modes).forEach((m) => m.refresh && m.refresh()); };
     $('byNumber').onchange = () => { S.byNumber = App.byNumber(); App.save(); App.modes.name.redraw(); };
     document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => App.show(b.dataset.mode)));
