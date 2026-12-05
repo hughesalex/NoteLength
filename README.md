@@ -2,7 +2,11 @@
 
 A browser-based trainer for reading note durations: semibreve, minim, crotchet, quaver, semiquaver, dotted and beamed notes, rests, staccato, simple and compound time signatures, and swing. UK note names throughout.
 
-Open `index.html` in a browser (double-clicking it works). No server or internet connection is needed.
+**Live version: [hughesalex.github.io/NoteLength](https://hughesalex.github.io/NoteLength/)**
+
+![Name & count mode: a bar of notes to name, with a 16-section grid for marking each note's length](docs/screenshot.png)
+
+To use it offline, open `index.html` in a browser (double-clicking it works). No server or internet connection is needed.
 
 ## Modes
 
