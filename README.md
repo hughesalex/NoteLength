@@ -12,7 +12,7 @@ To use it offline, open `index.html` in a browser (double-clicking it works). No
 
 - **Name & count**: a random bar at your level. Name each note, then mark how long it lasts on a 16-section (semiquaver) grid. Check scores names and lengths separately and shows how the bar divides up.
 - **Tap the rhythm**: after a one-bar count-in, tap (click, touch or Space) once as each note starts. Shows how many milliseconds early or late each tap was, with a demo, adjustable speed and tap guides.
-- **Rhythm blocks**: build a bar from blocks whose width is the note's length.
+- **Build a bar**: build a bar from blocks whose width is the note's length.
 - **Note calculator**: add up any notes across several bars, with dashed bar lines for the chosen time signature.
 
 ## Levels

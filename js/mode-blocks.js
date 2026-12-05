@@ -1,4 +1,4 @@
-/* Rhythm blocks: build a bar from blocks whose width is the note's length. */
+/* Build a bar: build a bar from blocks whose width is the note's length. */
 (function () {
   const { $ } = App;
   const S = { ts: { num: 4, den: 4 }, built: [] };
