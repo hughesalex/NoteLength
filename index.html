@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css?v=19">
-<script src="lib/vexflow-bravura.js?v=19"></script>
-<script src="lib/piano-samples.js?v=19"></script>
-<script src="lib/common.js?v=19"></script>
-<script src="lib/generator.js?v=19"></script>
+<link rel="stylesheet" href="css/app.css?v=20">
+<script src="lib/vexflow-bravura.js?v=20"></script>
+<script src="lib/piano-samples.js?v=20"></script>
+<script src="lib/common.js?v=20"></script>
+<script src="lib/generator.js?v=20"></script>
 </head>
 <body>
 <div class="app">
@@ -105,9 +105,9 @@
     <!-- Build a bar -->
     <section id="m-blocks" hidden>
       <h2>Build a bar</h2>
-      <div class="sub">Each block is as wide as the note is long. Drag blocks into the lane, or tap them. <b>⁀ Tie last two</b> joins the last two notes into one sound. Time signature
+      <div class="sub">Each block is as wide as the note is long. Drag notes onto the stave or into the lane, or tap them. <b>⁀ Tie last two</b> joins the last two notes into one sound. Time signature
         <select class="ts" id="bTs"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></div>
-      <div class="sheet"><div id="bScore"></div></div>
+      <div class="sheet" data-drop><div id="bScore"></div></div>
       <div class="lanewrap"><div class="lane" id="lane" data-drop></div></div>
       <div class="eq" id="bEq"></div>
       <div class="row">
@@ -138,7 +138,7 @@
           <h2>Note calculator</h2>
           <div class="sub">Add notes in any order. The total keeps counting past the end of the bar, and dashed lines show where each bar of
             <select class="ts" id="cTs"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select> would end. Keys 1–8 add notes, Backspace undoes.</div>
-          <div class="sheet" id="cPaper"><div id="cScore"></div></div>
+          <div class="sheet" id="cPaper" data-drop><div id="cScore"></div></div>
           <div class="ruler" id="cRuler"></div>
           <div class="calcbox">
             <div class="eqline" id="cEq"></div>
@@ -178,13 +178,13 @@
   </main>
 </div>
 
-<script src="js/app.js?v=19"></script>
-<script src="js/mode-name.js?v=19"></script>
-<script src="js/mode-blocks.js?v=19"></script>
-<script src="js/mode-calc.js?v=19"></script>
-<script src="js/mode-match.js?v=19"></script>
-<script src="js/mode-tap.js?v=19"></script>
-<script src="js/mode-progress.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
+<script src="js/mode-name.js?v=20"></script>
+<script src="js/mode-blocks.js?v=20"></script>
+<script src="js/mode-calc.js?v=20"></script>
+<script src="js/mode-match.js?v=20"></script>
+<script src="js/mode-tap.js?v=20"></script>
+<script src="js/mode-progress.js?v=20"></script>
 <script>App.start();</script>
 </body>
 </html>

@@ -173,7 +173,7 @@
 
   function add(n) { remember(); S.sel = null; S.built.push({ ...n, key: App.pitchFor(n, S.built.length) }); draw(); }
   function palette() {
-    App.tilePalette($('cPalette'), S.ts, add, { hint: 'Tap a note, drag it, or press its number key', keys: true });
+    App.tilePalette($('cPalette'), S.ts, add, { hint: 'Tap a note, drag it onto the stave, or press its number key', keys: true });
     $('cChal').innerHTML = '💡 ' + CHALLENGES[S.chal % CHALLENGES.length] + ' <a href="#" id="nextChal" style="color:var(--accent)">another</a>';
     $('nextChal').onclick = (e) => { e.preventDefault(); S.chal++; palette(); };
   }
