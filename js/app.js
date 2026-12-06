@@ -82,6 +82,9 @@
 
   // ---- Shared palette of note tiles (used by Note calculator) ----
   App.KEYS = NL.parse('w h. h q. q 8. 8 16');
+  // Shift + a note's number key adds the matching rest.
+  App.REST_KEYS = { 1: NL.parse('wr')[0], 3: NL.parse('hr')[0], 5: NL.parse('qr')[0], 7: NL.parse('8r')[0] };
+  const restKeyOf = (n) => ({ w: '⇧1', h: '⇧3', q: '⇧5', 8: '⇧7' })[n.d];
   App.tilePalette = (el, ts, onAdd, { rests = true, keys = false, hint = 'Drag a note onto the stave, or tap it' } = {}) => {
     el.innerHTML = `<div class="palette-h">${hint}</div>`;
     const list = rests ? NL.PALETTE : App.KEYS;
@@ -92,7 +95,7 @@
       NL.glyph(g, n, { aids: App.aids() });
       t.appendChild(g);
       const b = NL.beats(n, ts);
-      t.insertAdjacentHTML('beforeend', `${NL.lengthBar(n)}<div class="n">${keys && i < 8 ? `<span style="color:var(--muted);font-weight:400">${i + 1} · </span>` : ''}${NL.cap(NL.name(n))}</div><div class="v">${NL.frac(b)} ${NL.unitName(ts, b !== 1)}</div>`);
+      t.insertAdjacentHTML('beforeend', `${NL.lengthBar(n)}<div class="n">${keys && !n.rest && i < 8 ? `<span style="color:var(--muted);font-weight:400">${i + 1} · </span>` : keys && n.rest && restKeyOf(n) ? `<span style="color:var(--muted);font-weight:400">${restKeyOf(n)} · </span>` : ''}${NL.cap(NL.name(n))}</div><div class="v">${NL.frac(b)} ${NL.unitName(ts, b !== 1)}</div>`);
       NL.draggable(t, () => n, (note) => onAdd(note));
       el.appendChild(t);
     });
@@ -130,6 +133,7 @@
     $('byNumber').onchange = () => { S.byNumber = App.byNumber(); App.save(); App.modes.name.redraw(); };
     document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => App.show(b.dataset.mode)));
     Object.values(App.modes).forEach((m) => m.init && m.init());
+    if (S.mode === 'blocks') S.mode = 'calc'; // Build a bar and the Note calculator were merged
     App.show(App.modes[S.mode] ? S.mode : 'name');
     // Re-fit the notation when the window or tablet orientation changes.
     let rt = null, lastW = innerWidth;

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css?v=21">
-<script src="lib/vexflow-bravura.js?v=21"></script>
-<script src="lib/piano-samples.js?v=21"></script>
-<script src="lib/common.js?v=21"></script>
-<script src="lib/generator.js?v=21"></script>
+<link rel="stylesheet" href="css/app.css?v=22">
+<script src="lib/vexflow-bravura.js?v=22"></script>
+<script src="lib/piano-samples.js?v=22"></script>
+<script src="lib/common.js?v=22"></script>
+<script src="lib/generator.js?v=22"></script>
 </head>
 <body>
 <div class="app">
@@ -18,8 +18,7 @@
       <button data-mode="name" class="on">Name &amp; count<small>Read a bar: name each note, mark its length</small></button>
       <button data-mode="tap">Tap the rhythm<small>Tap in time as each note starts</small></button>
       <button data-mode="match">Same length?<small>Spot different ways to write one length</small></button>
-      <button data-mode="blocks">Build a bar<small>Add notes as blocks as wide as they are long</small></button>
-      <button data-mode="calc">Note calculator<small>Add up notes across several bars</small></button>
+      <button data-mode="calc">Build a bar<small>Add notes, see how long they last and how they're written</small></button>
       <button data-mode="progress">My progress<small>Charts of how you're doing</small></button>
     </div>
 
@@ -103,24 +102,6 @@
       </div>
     </section>
 
-    <!-- Build a bar -->
-    <section id="m-blocks" hidden>
-      <h2>Build a bar</h2>
-      <div class="sub">Each block is as wide as the note is long. Drag notes onto the stave or into the lane, or tap them. <b>⁀ Tie last two</b> joins the last two notes into one sound. Time signature
-        <select class="ts" id="bTs"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></div>
-      <div class="sheet" data-drop><div id="bScore"></div></div>
-      <div class="lanewrap"><div class="lane" id="lane" data-drop></div></div>
-      <div class="eq" id="bEq"></div>
-      <div class="row">
-        <button class="btn" id="bUndo">Undo</button>
-        <button class="btn" id="bTie" title="Join the last two notes with a tie">⁀ Tie last two</button>
-        <button class="btn" id="bClear">Clear</button>
-        <button class="btn quiet" id="bPlay">🔈 Hear it</button>
-      </div>
-      <div class="btips" id="bTips" hidden></div>
-      <div class="challenge" id="bChal"></div>
-      <div class="palette rows" id="bPalette"></div>
-    </section>
 
     <!-- Same length? -->
     <section id="m-match" hidden>
@@ -136,24 +117,27 @@
     <section id="m-calc" hidden>
       <div class="withside">
         <div class="left" style="text-align:left">
-          <h2>Note calculator</h2>
-          <div class="sub">Add notes in any order. The total keeps counting past the end of the bar, and dashed lines show where each bar of
-            <select class="ts" id="cTs"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select> would end. Keys 1–8 add notes, Backspace undoes.</div>
+          <h2>Build a bar</h2>
+          <div class="sub">Add notes and rests in any order: tap them, drag them onto the stave or the lane, or press their keys (1–8 for notes, Shift for the matching rest, T to tie the last two). The total keeps counting past the end of the bar, and dashed lines show where each bar of
+            <select class="ts" id="cTs"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select> would end. Backspace undoes.</div>
           <div class="sheet" id="cPaper" data-drop><div id="cScore"></div></div>
           <div class="ruler" id="cRuler"></div>
+          <div class="clane" id="cLane" data-drop title="Each block is as wide as the note lasts"></div>
           <div class="calcbox">
             <div class="eqline" id="cEq"></div>
             <div class="tot" id="cTot">0</div>
             <div class="conv" id="cConv"></div>
           </div>
-          <div class="calcwarn" id="cWarn" hidden></div>
-          <div class="calcalt" id="cAlt" hidden></div>
           <div class="row">
             <button class="btn" id="cUndo">⌫ Undo</button>
+            <button class="btn" id="cTie" title="Join the last two notes with a tie (key T)">⁀ Tie last two</button>
             <button class="btn" id="cClear">Clear</button>
             <button class="btn quiet" id="cPlay">🔈 Hear it</button>
           </div>
           <div class="challenge" id="cChal"></div>
+          <div class="calcwarn" id="cWarn" hidden></div>
+          <div class="btips" id="cTips" hidden></div>
+          <div class="calcalt" id="cAlt" hidden></div>
         </div>
         <div class="palette tiles" id="cPalette"></div>
       </div>
@@ -179,13 +163,12 @@
   </main>
 </div>
 
-<script src="js/app.js?v=21"></script>
-<script src="js/mode-name.js?v=21"></script>
-<script src="js/mode-blocks.js?v=21"></script>
-<script src="js/mode-calc.js?v=21"></script>
-<script src="js/mode-match.js?v=21"></script>
-<script src="js/mode-tap.js?v=21"></script>
-<script src="js/mode-progress.js?v=21"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/mode-name.js?v=22"></script>
+<script src="js/mode-calc.js?v=22"></script>
+<script src="js/mode-match.js?v=22"></script>
+<script src="js/mode-tap.js?v=22"></script>
+<script src="js/mode-progress.js?v=22"></script>
 <script>App.start();</script>
 </body>
 </html>
