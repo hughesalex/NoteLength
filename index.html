@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Note Length</title>
-<link rel="stylesheet" href="css/app.css?v=20">
-<script src="lib/vexflow-bravura.js?v=20"></script>
-<script src="lib/piano-samples.js?v=20"></script>
-<script src="lib/common.js?v=20"></script>
-<script src="lib/generator.js?v=20"></script>
+<link rel="stylesheet" href="css/app.css?v=21">
+<script src="lib/vexflow-bravura.js?v=21"></script>
+<script src="lib/piano-samples.js?v=21"></script>
+<script src="lib/common.js?v=21"></script>
+<script src="lib/generator.js?v=21"></script>
 </head>
 <body>
 <div class="app">
@@ -86,6 +86,7 @@
         <label>Speed <input type="range" id="tBpm" min="30" max="100" value="40"> <b id="tBpmV">40</b> <span id="tBpmUnit">crotchets per minute</span></label>
         <label><input type="checkbox" id="tGuides" checked> Tap guides ▲</label>
         <label><input type="checkbox" id="tClick" checked> Click on every beat</label>
+        <label id="tSwingL" title="Play pairs of quavers long-short"><input type="checkbox" id="tSwing"> Swing <small id="tSwingNote"></small></label>
         <div class="beats" id="tBeats"></div>
       </div>
       <div class="pad ui" id="tPad"><div class="ballrow"><i class="ball" id="tBall" hidden></i></div><span id="tPadBig">Tap here to start</span><small id="tPadSmall"></small></div>
@@ -178,13 +179,13 @@
   </main>
 </div>
 
-<script src="js/app.js?v=20"></script>
-<script src="js/mode-name.js?v=20"></script>
-<script src="js/mode-blocks.js?v=20"></script>
-<script src="js/mode-calc.js?v=20"></script>
-<script src="js/mode-match.js?v=20"></script>
-<script src="js/mode-tap.js?v=20"></script>
-<script src="js/mode-progress.js?v=20"></script>
+<script src="js/app.js?v=21"></script>
+<script src="js/mode-name.js?v=21"></script>
+<script src="js/mode-blocks.js?v=21"></script>
+<script src="js/mode-calc.js?v=21"></script>
+<script src="js/mode-match.js?v=21"></script>
+<script src="js/mode-tap.js?v=21"></script>
+<script src="js/mode-progress.js?v=21"></script>
 <script>App.start();</script>
 </body>
 </html>

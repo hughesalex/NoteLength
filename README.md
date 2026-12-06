@@ -11,14 +11,14 @@ To use it offline, open `index.html` in a browser (double-clicking it works). No
 ## Modes
 
 - **Name & count**: a random bar at your level. Name each note, then mark how long it lasts on a 16-section (semiquaver) grid. Check scores names and lengths separately and shows how the bar divides up. Tied notes are named one by one but marked as one sound.
-- **Tap the rhythm**: after a one-bar count-in, tap (click, touch or Space) once as each note starts (only the first of tied notes). Shows how many milliseconds early or late each tap was, with a demo, adjustable speed and tap guides.
+- **Tap the rhythm**: after a one-bar count-in, tap (click, touch or Space) once as each note starts (only the first of tied notes). Shows how many milliseconds early or late each tap was, with a demo, adjustable speed and tap guides. A Swing switch plays and scores pairs of quavers long-short (from level 3, in x/4 time); every other page plays straight.
 - **Same length?**: a quick quiz on writing one length different ways. Compare two spellings (for example a dotted crotchet and a crotchet tied to a quaver), or tick every spelling that matches a target. The notes used follow your level.
 - **Build a bar**: build a bar from blocks whose width is the note's length. A Tie button joins the last two notes into one sound, with challenges that need a tie. Tied sounds get a tip saying whether they are written the usual way (fewest notes, beats shown, beat 3 visible in 4/4) and, if not, the usual spelling with a button to use it.
 - **Note calculator**: add up any notes across several bars, with dashed bar lines for the chosen time signature. A note that hangs over a bar line is flagged, and one tap rewrites it as tied notes. Tap any note to see other ways to write the same length, and swap one in.
 
 ## Levels
 
-Twelve levels, from semibreves/minims/crotchets up to semiquavers, 6/8, swing and everything mixed. Levels 5 and 6 teach ties: notes tied over the bar line (two-bar exercises), and the same length written different ways (a dotted crotchet or a crotchet tied to a quaver). Ties keep turning up in the later levels. Five perfect bars in a row moves you up a level. Progress is saved in your browser (localStorage); there's a reset link in the sidebar.
+Twelve levels, from semibreves/minims/crotchets up to semiquavers, 6/8, quaver pairs and everything mixed. Levels 5 and 6 teach ties: notes tied over the bar line (two-bar exercises), and the same length written different ways (a dotted crotchet or a crotchet tied to a quaver). Ties keep turning up in the later levels. Five perfect bars in a row moves you up a level. Progress is saved in your browser (localStorage); there's a reset link in the sidebar.
 
 ## Files
 

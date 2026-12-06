@@ -264,3 +264,6 @@ select.ts { font-size:15px; padding:4px 8px; border-radius:6px; }
 .btips .bt { margin:4px 0; } .btips .bt.ok { color:var(--ok); } .btips .bt.warn { color:#a35200; }
 .btips .bt .btn { margin-left:8px; padding:3px 10px; font-size:13px; }
 .btips .bt-rules { font-size:12px; color:var(--muted); margin-top:6px; }
+
+#tSwingL.off { color:var(--muted); }
+#tSwingL small { color:var(--muted); font-size:12px; }

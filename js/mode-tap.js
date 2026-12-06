@@ -10,6 +10,18 @@
   const held = (notes, i) => i > 0 && notes[i - 1].tie && !notes[i - 1].rest;
   const tapped = (notes, i) => !notes[i].rest && !held(notes, i);
   const totalQ = () => NL.barQuarters(S.bar.ts) * S.bar.bars;
+  // Swing is a way of playing, not part of the level: it's offered here when the bar is in x/4 and the level has quavers.
+  const swingOffered = () => S.bar.ts.den === 4 && NL.LEVELS[S.bar.level - 1].durs.includes('8');
+  const swingOn = () => swingOffered() && $('tSwing').checked && NL.hasSwingPairs(S.bar.notes);
+  // The bar's time signature, marked swung when swing is on (drawing, playing and scoring all use this).
+  const tsNow = () => ({ ...S.bar.ts, swing: swingOn() });
+  function swingUi() {
+    const offered = swingOffered(), pairs = NL.hasSwingPairs(S.bar.notes);
+    $('tSwing').disabled = !offered;
+    $('tSwingL').classList.toggle('off', !offered);
+    $('tSwingNote').textContent = !offered ? (S.bar.ts.den === 8 ? '(not in 6/8)' : '(swing affects quavers: level 3 and up)')
+      : !pairs ? '(no quaver pairs in this bar)' : $('tSwing').checked ? '(quaver pairs long-short)' : '';
+  }
 
   function newBar() {
     if (S.run) stopRun();
@@ -22,7 +34,9 @@
   }
 
   function draw() {
-    const { notes, ts, bars } = S.bar;
+    const { notes, bars } = S.bar;
+    const ts = tsNow();
+    swingUi();
     $('tSub').textContent = `Level ${S.bar.level}. Time signature ${NL.tsLabel(ts)}: the count-in clicks ${ts.num} ${unit(ts)}.`
       + (bars > 1 ? ' Two bars: keep going through the bar line.' : '')
       + (notes.some((n) => n.tie) ? ' Tied notes are one sound: tap the first, then hold (don\'t tap) through the note it\'s tied to.' : '')
@@ -99,7 +113,8 @@
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // so Space taps, not re-presses a button
     $('tResult').hidden = true;
     draw();
-    const { notes, ts } = S.bar;
+    const { notes } = S.bar;
+    const ts = tsNow();
     const bpm = +$('tBpm').value;
     const played = demo ? notes : notes.map((n) => ({ ...n, rest: true }));
     const r = NL.play(played, ts, bpm, { countIn: ts.num, metronome: $('tClick').checked, bars: S.bar.bars });
@@ -206,7 +221,8 @@
   }
 
   function finish() {
-    const { notes, ts } = S.bar;
+    const { notes } = S.bar;
+    const ts = tsNow();
     const { secPerQ } = S.run;
     S.run = null;
     afterRun();
@@ -276,12 +292,14 @@
       $('tDemo').onclick = () => run(true);
       $('tNext').onclick = newBar;
       const st = App.progress.settings;
-      $('tListen').onclick = () => { if (S.run) return; S.hint = true; NL.play(S.bar.notes, S.bar.ts, +$('tBpm').value, { countIn: S.bar.ts.num, metronome: true, bars: S.bar.bars }); };
+      $('tListen').onclick = () => { if (S.run) return; S.hint = true; NL.play(S.bar.notes, tsNow(), +$('tBpm').value, { countIn: S.bar.ts.num, metronome: true, bars: S.bar.bars }); };
       const how = (hide) => { $('tHow').hidden = hide; $('tShowHow').hidden = !hide; st.tapHideHow = hide; App.save(); };
       $('tHideHow').onclick = (e) => { e.preventDefault(); how(true); };
       $('tShowHow').onclick = (e) => { e.preventDefault(); how(false); };
       $('tHow').hidden = !!st.tapHideHow; $('tShowHow').hidden = !st.tapHideHow;
       $('tGuides').onchange = () => { if (!S.run) draw(); };
+      $('tSwing').checked = !!st.tapSwing;
+      $('tSwing').onchange = () => { st.tapSwing = $('tSwing').checked; App.save(); if (!S.run) draw(); };
       if (st.tapBpm) $('tBpm').value = st.tapBpm;
       $('tBpmV').textContent = $('tBpm').value;
       $('tBpm').oninput = () => { $('tBpmV').textContent = $('tBpm').value; st.tapBpm = +$('tBpm').value; App.save(); };
